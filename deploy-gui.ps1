@@ -136,6 +136,30 @@ $xaml = @'
         </Setter.Value>
       </Setter>
     </Style>
+    <Style x:Key="BtnDanger" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Foreground" Value="#8C3A32"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="b" Background="#00000000" BorderBrush="#D8C2BF" BorderThickness="1"
+                    CornerRadius="6" Padding="9,4" SnapsToDevicePixels="True">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="b" Property="Background" Value="#8C3A32"/>
+                <Setter Property="Foreground" Value="White"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="b" Property="Opacity" Value="0.3"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
   </Window.Resources>
 
   <Grid Margin="28,24,28,24">
@@ -191,20 +215,30 @@ $xaml = @'
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
                   <Border BorderBrush="#DDE1D9" BorderThickness="0,0,0,1" Padding="0,9">
-                    <StackPanel>
-                      <StackPanel Orientation="Horizontal">
-                        <Border Background="{Binding BadgeColor}" CornerRadius="4"
-                                Padding="6,2" Margin="0,0,8,0" VerticalAlignment="Center">
-                          <TextBlock Text="{Binding Badge}" FontSize="10" FontWeight="Bold"
-                                     Foreground="White"/>
-                        </Border>
-                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
-                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <StackPanel Grid.Column="0">
+                        <StackPanel Orientation="Horizontal">
+                          <Border Background="{Binding BadgeColor}" CornerRadius="4"
+                                  Padding="6,2" Margin="0,0,8,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Badge}" FontSize="10" FontWeight="Bold"
+                                       Foreground="White"/>
+                          </Border>
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
+                                     TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Name}" FontFamily="Consolas" FontSize="11"
+                                   Foreground="#5C645A" Margin="0,3,0,0"
+                                   TextTrimming="CharacterEllipsis"/>
                       </StackPanel>
-                      <TextBlock Text="{Binding Name}" FontFamily="Consolas" FontSize="11"
-                                 Foreground="#5C645A" Margin="0,3,0,0"
-                                 TextTrimming="CharacterEllipsis"/>
-                    </StackPanel>
+                      <Button Grid.Column="1" Style="{StaticResource BtnDanger}"
+                              Content="下架" Tag="{Binding Name}"
+                              VerticalAlignment="Center" Margin="10,0,0,0"
+                              ToolTip="從網站移除這一頁"/>
+                    </Grid>
                   </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
@@ -256,6 +290,8 @@ $xaml = @'
         <Button x:Name="BtnRefresh" Style="{StaticResource BtnGhost}" Content="重新整理"/>
         <Button x:Name="BtnOpenFolder" Style="{StaticResource BtnGhost}" Content="開啟 docs 資料夾" Margin="8,0,0,0"/>
         <Button x:Name="BtnOpenSite" Style="{StaticResource BtnGhost}" Content="開啟網站" Margin="8,0,0,0"/>
+        <Button x:Name="BtnWipe" Style="{StaticResource BtnDanger}" Content="清除所有歷史紀錄…"
+                Margin="20,0,0,0" ToolTip="把 Git 歷史整個重來，舊的 commit 全部消失"/>
       </StackPanel>
       <Button x:Name="BtnPublish" Style="{StaticResource Btn}" Content="發布到網站"
               HorizontalAlignment="Right" Padding="30,12" FontSize="15"/>
@@ -279,8 +315,10 @@ $BtnPublish   = $win.FindName('BtnPublish')
 $BtnRefresh   = $win.FindName('BtnRefresh')
 $BtnOpenFolder= $win.FindName('BtnOpenFolder')
 $BtnOpenSite  = $win.FindName('BtnOpenSite')
+$BtnWipe      = $win.FindName('BtnWipe')
 
-$Global:NewFiles = New-Object System.Collections.Generic.HashSet[string]
+$Global:NewFiles     = New-Object System.Collections.Generic.HashSet[string]
+$Global:RemovedFiles = New-Object System.Collections.Generic.List[string]
 
 function Write-Log {
     param([string]$Text, [switch]$Append)
@@ -363,6 +401,38 @@ if ($Global:SiteBase) {
 
 # ---------- Events ----------
 
+$LstFiles.AddHandler(
+    [System.Windows.Controls.Primitives.ButtonBase]::ClickEvent,
+    [System.Windows.RoutedEventHandler]{
+        param($s, $e)
+        $btn = $e.OriginalSource
+        if (-not ($btn -is [System.Windows.Controls.Button])) { $btn = $e.Source }
+        if (-not ($btn -is [System.Windows.Controls.Button])) { return }
+        $name = [string]$btn.Tag
+        if ([string]::IsNullOrWhiteSpace($name)) { return }
+
+        $r = [System.Windows.MessageBox]::Show(
+            "確定要把『$name』從網站下架嗎？`r`n`r`n檔案會從 docs\ 資料夾刪除，" +
+            "按下『發布到網站』之後這一頁就會變成 404。`r`n`r`n" +
+            "注意：Git 會保留歷史紀錄，真正的機密內容刪掉仍可能被翻出來。",
+            "確認下架",
+            [System.Windows.MessageBoxButton]::YesNo,
+            [System.Windows.MessageBoxImage]::Warning)
+        if ($r -ne [System.Windows.MessageBoxResult]::Yes) { return }
+
+        $path = Join-Path $DocsDir $name
+        try {
+            if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force }
+            [void]$Global:NewFiles.Remove($name)
+            if (-not $Global:RemovedFiles.Contains($name)) { [void]$Global:RemovedFiles.Add($name) }
+            [void](Refresh-FileList)
+            Write-Log ("已從 docs\ 移除：" + ($Global:RemovedFiles -join '、') +
+                       "`r`n`r`n還沒真正下架。按右下角『發布到網站』才會生效。")
+        } catch {
+            Write-Log ("[錯誤] 刪除失敗：" + $_.Exception.Message)
+        }
+    })
+
 $BtnPick.Add_Click({
     $dlg = New-Object System.Windows.Forms.OpenFileDialog
     $dlg.Title = "選擇要發布的 HTML 檔案"
@@ -405,6 +475,120 @@ $BtnOpenSite.Add_Click({
     if ($Global:SiteBase) { Start-Process $Global:SiteBase }
 })
 
+function Show-WipeConfirm {
+    $dxaml = @'
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="清除所有歷史紀錄" Width="620" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="#E4E7E1" UseLayoutRounding="True"
+        FontFamily="Microsoft JhengHei UI, Microsoft JhengHei, Segoe UI, sans-serif"
+        FontSize="13">
+  <StackPanel Margin="26,22,26,22">
+    <TextBlock Text="這個動作無法復原" FontSize="21" FontWeight="Bold" Foreground="#8C3A32"/>
+    <Border Background="#F6F7F3" BorderBrush="#C3C9BF" BorderThickness="1"
+            CornerRadius="10" Padding="16" Margin="0,14,0,0">
+      <StackPanel>
+        <TextBlock TextWrapping="Wrap" LineHeight="21" Text="會做的事："/>
+        <TextBlock TextWrapping="Wrap" LineHeight="21" Margin="0,6,0,0" Foreground="#3A403A"
+                   Text="1. 把 docs\ 目前的內容重新打包成一個全新的 commit&#10;2. 刪掉本機所有舊的 commit 紀錄&#10;3. 用強制推送覆蓋 GitHub 上的分支&#10;4. 清理本機殘留的 Git 物件"/>
+        <TextBlock TextWrapping="Wrap" LineHeight="21" Margin="0,14,0,0" FontWeight="SemiBold"
+                   Text="網站內容不會變。消失的只有「以前改過什麼」的紀錄。"/>
+      </StackPanel>
+    </Border>
+    <Border Background="#F3EBEA" BorderBrush="#D8C2BF" BorderThickness="1"
+            CornerRadius="10" Padding="16" Margin="0,12,0,0">
+      <TextBlock TextWrapping="Wrap" LineHeight="21" Foreground="#6B3029"
+                 Text="仍要知道的事：GitHub 在強制推送後，舊的 commit 有一段時間還能用完整 SHA 直接開啟，要等它自己回收。如果是真正外洩的密碼或金鑰，請直接更換該密碼／金鑰，並考慮寫信請 GitHub Support 立即清除；光靠這個按鈕不夠。另外，別人已經 clone 或 fork 走的副本，你刪不掉。"/>
+    </Border>
+    <TextBlock Margin="0,16,0,6" TextWrapping="Wrap">
+      確定的話，請在下面輸入 <Run FontFamily="Consolas" FontWeight="Bold" Text="DELETE"/> 這五個字母：
+    </TextBlock>
+    <TextBox x:Name="TxtConfirm" FontFamily="Consolas" FontSize="15" Padding="10,8"
+             BorderBrush="#C3C9BF" BorderThickness="1"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+      <Button x:Name="BtnCancel" Content="取消" Padding="20,9" Margin="0,0,10,0" IsCancel="True"/>
+      <Button x:Name="BtnGo" Content="確認清除" Padding="20,9" IsEnabled="False"
+              Background="#8C3A32" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
+    </StackPanel>
+  </StackPanel>
+</Window>
+'@
+    $dw = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader ([xml]$dxaml)))
+    $dw.Owner = $win
+    $tc = $dw.FindName('TxtConfirm')
+    $go = $dw.FindName('BtnGo')
+    $ca = $dw.FindName('BtnCancel')
+    $tc.Add_TextChanged({ $go.IsEnabled = ($tc.Text.Trim() -ceq 'DELETE') })
+    $go.Add_Click({ $dw.DialogResult = $true })
+    $ca.Add_Click({ $dw.DialogResult = $false })
+    $tc.Focus() | Out-Null
+    return ($dw.ShowDialog() -eq $true)
+}
+
+$BtnWipe.Add_Click({
+    if (-not (Test-Path -LiteralPath (Join-Path $Root '.git'))) {
+        Write-Log "[錯誤] 這個資料夾還不是 Git repository。"
+        return
+    }
+    if (-not (Show-WipeConfirm)) { Write-Log "已取消，沒有任何東西被刪除。"; return }
+
+    $BtnWipe.IsEnabled = $false
+    $BtnPublish.IsEnabled = $false
+    $BtnPick.IsEnabled = $false
+    try {
+        Write-Log "[1/6] 讀取目前分支…"
+        $br = (Invoke-Git @('rev-parse', '--abbrev-ref', 'HEAD')).Output.Trim()
+        if ([string]::IsNullOrWhiteSpace($br) -or $br -eq 'HEAD') { $br = 'main' }
+        Write-Log "        分支：$br" -Append
+
+        $tmp = 'wipe_' + (Get-Date -Format 'yyyyMMddHHmmss')
+
+        Write-Log "[2/6] 重建目錄頁…" -Append
+        $mk = Join-Path $Root 'make-index.ps1'
+        if (Test-Path -LiteralPath $mk) {
+            try { & powershell -NoProfile -ExecutionPolicy Bypass -File $mk 2>&1 | Out-Null } catch { }
+        }
+
+        Write-Log "[3/6] 建立全新的起始 commit…" -Append
+        $r1 = Invoke-Git @('checkout', '--orphan', $tmp)
+        if ($r1.Code -ne 0) { Write-Log ("[錯誤] " + $r1.Output) -Append; return }
+        [void](Invoke-Git @('add', '-A'))
+        $r2 = Invoke-Git @('commit', '-m', 'Initial commit')
+        if ($r2.Code -ne 0) { Write-Log ("[錯誤] Commit 失敗：`r`n" + $r2.Output) -Append; return }
+
+        Write-Log "[4/6] 刪除舊分支…" -Append
+        [void](Invoke-Git @('branch', '-D', $br))
+        $r3 = Invoke-Git @('branch', '-m', $br)
+        if ($r3.Code -ne 0) { Write-Log ("[錯誤] " + $r3.Output) -Append; return }
+
+        Write-Log "[5/6] 強制推送到 GitHub…" -Append
+        $r4 = Invoke-Git @('push', '-f', '-u', 'origin', $br)
+        if ($r4.Code -ne 0) {
+            Write-Log ("[錯誤] 推送失敗：`r`n" + $r4.Output +
+                       "`r`n`r`n本機歷史已經清掉，但 GitHub 上還是舊的。網路恢復後再按一次即可。") -Append
+            return
+        }
+
+        Write-Log "[6/6] 清理本機殘留物件…" -Append
+        [void](Invoke-Git @('reflog', 'expire', '--expire=now', '--all'))
+        [void](Invoke-Git @('gc', '--prune=now', '--quiet'))
+
+        $Global:NewFiles.Clear()
+        $Global:RemovedFiles.Clear()
+        [void](Refresh-FileList)
+        Write-Log ("歷史紀錄已清除。現在整個 repository 只剩一個 commit。`r`n" +
+                   "網站內容不變，網址如下：")
+        Show-Urls
+    }
+    catch { Write-Log ("[錯誤] " + $_.Exception.Message) -Append }
+    finally {
+        $BtnWipe.IsEnabled = $true
+        $BtnPublish.IsEnabled = $true
+        $BtnPick.IsEnabled = $true
+    }
+})
+
 $BtnCopyAll.Add_Click({
     $lines = @()
     foreach ($u in $LstUrls.ItemsSource) { $lines += ("{0}`r`n{1}" -f $u.Title, $u.Url) }
@@ -438,7 +622,7 @@ $BtnPublish.Add_Click({
         }
         $htmlCount = @(Get-ChildItem -LiteralPath $DocsDir -Filter *.html -File |
                        Where-Object { $_.Name -ne 'index.html' }).Count
-        if ($htmlCount -eq 0) {
+        if ($htmlCount -eq 0 -and $Global:RemovedFiles.Count -eq 0) {
             Write-Log "docs\ 裡還沒有任何 HTML 頁面。請先選擇檔案。"
             return
         }
@@ -480,8 +664,13 @@ $BtnPublish.Add_Click({
             return
         }
 
-        Write-Log "發布完成。GitHub Pages 通常在 1 分鐘內更新。`r`n下面是完整網址："
+        $done = "發布完成。GitHub Pages 通常在 1 分鐘內更新。"
+        if ($Global:RemovedFiles.Count -gt 0) {
+            $done += "`r`n已下架：" + ($Global:RemovedFiles -join '、')
+        }
+        Write-Log ($done + "`r`n下面是目前線上的完整網址：")
         $Global:NewFiles.Clear()
+        $Global:RemovedFiles.Clear()
         [void](Refresh-FileList)
         Show-Urls
     }
