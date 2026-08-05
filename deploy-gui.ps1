@@ -233,7 +233,7 @@ $xaml = @'
         <DockPanel Margin="16,14,16,14">
           <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
             <TextBlock Text="頁面清單" FontWeight="SemiBold" Foreground="{StaticResource Ink}"/>
-            <TextBlock Text="下架不會刪檔案，只是移到 _offline\ 資料夾，隨時可以放回來"
+            <TextBlock Text="點標題可開啟頁面。下架不會刪檔案，只是移到 _offline\ 資料夾，隨時可放回來"
                        FontSize="11" Foreground="{StaticResource Muted}"
                        TextWrapping="Wrap" Margin="0,3,0,0"/>
           </StackPanel>
@@ -254,8 +254,26 @@ $xaml = @'
                             <TextBlock Text="{Binding Badge}" FontSize="10" FontWeight="Bold"
                                        Foreground="White"/>
                           </Border>
-                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
-                                     TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                          <TextBlock TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                     FontWeight="SemiBold">
+                            <Hyperlink NavigateUri="{Binding OpenUrl}"
+                                       ToolTip="{Binding OpenTip}"
+                                       Foreground="{StaticResource Ink}"
+                                       TextDecorations="{x:Null}">
+                              <Hyperlink.Style>
+                                <Style TargetType="Hyperlink">
+                                  <Setter Property="Cursor" Value="Hand"/>
+                                  <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                      <Setter Property="Foreground" Value="#2A5D34"/>
+                                      <Setter Property="TextDecorations" Value="Underline"/>
+                                    </Trigger>
+                                  </Style.Triggers>
+                                </Style>
+                              </Hyperlink.Style>
+                              <Run Text="{Binding Title, Mode=OneWay}"/>
+                            </Hyperlink>
+                          </TextBlock>
                         </StackPanel>
                         <TextBlock Text="{Binding Name}" FontFamily="Consolas" FontSize="11"
                                    Foreground="#5C645A" Margin="0,3,0,0"
@@ -385,11 +403,20 @@ function Refresh-FileList {
               Sort-Object LastWriteTime -Descending
     foreach ($f in $online) {
         $isNew = $Global:NewFiles.Contains($f.Name)
+        if ($Global:SiteBase -and -not $isNew) {
+            $open = $Global:SiteBase + [uri]::EscapeDataString($f.Name)
+            $tip  = "在瀏覽器開啟線上頁面`n$open"
+        } else {
+            $open = ([uri]$f.FullName).AbsoluteUri
+            $tip  = "還沒發布，先開啟本機檔案預覽"
+        }
         $items.Add([pscustomobject]@{
             Name       = $f.Name
             Title      = (Get-HtmlTitle -Path $f.FullName)
             Badge      = $(if ($isNew) { '新增' } else { '已在站上' })
             BadgeColor = $(if ($isNew) { '#2A5D34' } else { '#8A9186' })
+            OpenUrl    = $open
+            OpenTip    = $tip
             VisOnline  = $vis
             VisOffline = $coll
         })
@@ -403,6 +430,8 @@ function Refresh-FileList {
             Title      = (Get-HtmlTitle -Path $f.FullName)
             Badge      = '已下架'
             BadgeColor = '#B08A3E'
+            OpenUrl    = ([uri]$f.FullName).AbsoluteUri
+            OpenTip    = "已下架，開啟本機檔案預覽"
             VisOnline  = $coll
             VisOffline = $vis
         })
@@ -464,6 +493,20 @@ if ($Global:SiteBase) {
 [void](Refresh-FileList)
 
 # ---------- Events ----------
+
+$LstFiles.AddHandler(
+    [System.Windows.Documents.Hyperlink]::RequestNavigateEvent,
+    [System.Windows.Navigation.RequestNavigateEventHandler]{
+        param($s, $e)
+        try {
+            $u = $e.Uri.AbsoluteUri
+            if ($u -match '^file:') { Start-Process ([uri]$u).LocalPath }
+            else { Start-Process $u }
+        } catch {
+            Write-Log ("[錯誤] 無法開啟：" + $_.Exception.Message)
+        }
+        $e.Handled = $true
+    })
 
 $LstFiles.AddHandler(
     [System.Windows.Controls.Primitives.ButtonBase]::ClickEvent,
