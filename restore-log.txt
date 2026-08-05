@@ -1,0 +1,30 @@
+=== Restore log ===
+Target: docs/ai-terms-horse-metaphor.html
+
+--- git status --porcelain ---
+ M README.txt
+ M deploy-gui.ps1
+?? Restore-Deleted.bat
+?? restore-log.txt
+
+--- git log --oneline -10 ---
+5fdb5ca Deploy 2026-08-05 21:09
+91ac500 Deploy 2026-08-05 20:49
+736a982 Deploy 2026-08-05 20:27
+9fa1bf1 Initial deploy
+
+--- files tracked in HEAD under docs/ ---
+docs/index.html
+docs/o-ring size.html
+
+--- STEP 1: try checkout from HEAD ---
+fatal: path 'docs/ai-terms-horse-metaphor.html' does not exist in 'HEAD'
+Not present in HEAD.
+
+--- STEP 2: find last commit that contained it ---
+Last commit touching it: 5fdb5cab710a1d517d889cc1eda0439de8f137a8
+Trying parent commit 5fdb5cab710a1d517d889cc1eda0439de8f137a8~1 ...
+
+[SUCCESS] File restored to the docs folder.
+
+=== end ===

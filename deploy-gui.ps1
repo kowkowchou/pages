@@ -10,6 +10,7 @@ $ErrorActionPreference = 'Stop'
 if ([string]::IsNullOrWhiteSpace($RootPath)) { $RootPath = (Get-Location).Path }
 $Root = (Resolve-Path -LiteralPath $RootPath).Path
 $DocsDir = Join-Path $Root 'docs'
+$OfflineDir = Join-Path $Root '_offline'
 
 # ---------- High DPI awareness (per-monitor v2, with fallbacks) ----------
 try {
@@ -136,6 +137,28 @@ $xaml = @'
         </Setter.Value>
       </Setter>
     </Style>
+    <Style x:Key="BtnSmall" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Foreground" Value="#2A5D34"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="b" Background="#00000000" BorderBrush="#B8C9B8" BorderThickness="1"
+                    CornerRadius="6" Padding="9,4" SnapsToDevicePixels="True">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="b" Property="Background" Value="#2A5D34"/>
+                <Setter Property="Foreground" Value="White"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <Style x:Key="BtnDanger" TargetType="Button">
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="FontSize" Value="11"/>
@@ -208,8 +231,12 @@ $xaml = @'
       <Border Grid.Column="0" Background="{StaticResource Card}"
               BorderBrush="{StaticResource Rule}" BorderThickness="1" CornerRadius="12">
         <DockPanel Margin="16,14,16,14">
-          <TextBlock DockPanel.Dock="Top" Text="docs\ 內的頁面" FontWeight="SemiBold"
-                     Foreground="{StaticResource Ink}" Margin="0,0,0,10"/>
+          <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <TextBlock Text="頁面清單" FontWeight="SemiBold" Foreground="{StaticResource Ink}"/>
+            <TextBlock Text="下架不會刪檔案，只是移到 _offline\ 資料夾，隨時可以放回來"
+                       FontSize="11" Foreground="{StaticResource Muted}"
+                       TextWrapping="Wrap" Margin="0,3,0,0"/>
+          </StackPanel>
           <ScrollViewer VerticalScrollBarVisibility="Auto">
             <ItemsControl x:Name="LstFiles">
               <ItemsControl.ItemTemplate>
@@ -234,10 +261,15 @@ $xaml = @'
                                    Foreground="#5C645A" Margin="0,3,0,0"
                                    TextTrimming="CharacterEllipsis"/>
                       </StackPanel>
-                      <Button Grid.Column="1" Style="{StaticResource BtnDanger}"
-                              Content="下架" Tag="{Binding Name}"
-                              VerticalAlignment="Center" Margin="10,0,0,0"
-                              ToolTip="從網站移除這一頁"/>
+                      <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                  VerticalAlignment="Center" Margin="10,0,0,0">
+                        <Button Style="{StaticResource BtnDanger}" Content="下架"
+                                Tag="{Binding Name}" Visibility="{Binding VisOnline}"
+                                ToolTip="從網站移除，但檔案會保留在 _offline\ 資料夾"/>
+                        <Button Style="{StaticResource BtnSmall}" Content="重新上架"
+                                Tag="{Binding Name}" Visibility="{Binding VisOffline}"
+                                ToolTip="放回 docs\ 並重新發布"/>
+                      </StackPanel>
                     </Grid>
                   </Border>
                 </DataTemplate>
@@ -327,25 +359,57 @@ function Write-Log {
     try { $win.Dispatcher.Invoke([Windows.Threading.DispatcherPriority]::Render, [Action]{}) } catch { }
 }
 
-function Refresh-FileList {
-    if (-not (Test-Path -LiteralPath $DocsDir)) {
-        New-Item -ItemType Directory -Path $DocsDir | Out-Null
+function Ensure-Dirs {
+    if (-not (Test-Path -LiteralPath $DocsDir))    { New-Item -ItemType Directory -Path $DocsDir | Out-Null }
+    if (-not (Test-Path -LiteralPath $OfflineDir)) { New-Item -ItemType Directory -Path $OfflineDir | Out-Null }
+    # _offline\ must never be published
+    $gi = Join-Path $Root '.gitignore'
+    $lines = @()
+    if (Test-Path -LiteralPath $gi) { $lines = @(Get-Content -LiteralPath $gi -Encoding UTF8) }
+    if ($lines -notcontains '_offline/') {
+        $lines += '_offline/'
+        # write without BOM - a BOM would break the first .gitignore pattern
+        [System.IO.File]::WriteAllLines($gi, [string[]]$lines,
+            (New-Object System.Text.UTF8Encoding($false)))
     }
+}
+
+function Refresh-FileList {
+    Ensure-Dirs
+    $vis   = [System.Windows.Visibility]::Visible
+    $coll  = [System.Windows.Visibility]::Collapsed
     $items = New-Object System.Collections.ObjectModel.ObservableCollection[object]
-    $files = Get-ChildItem -LiteralPath $DocsDir -Filter *.html -File |
-             Where-Object { $_.Name -ne 'index.html' } |
-             Sort-Object LastWriteTime -Descending
-    foreach ($f in $files) {
+
+    $online = Get-ChildItem -LiteralPath $DocsDir -Filter *.html -File |
+              Where-Object { $_.Name -ne 'index.html' } |
+              Sort-Object LastWriteTime -Descending
+    foreach ($f in $online) {
         $isNew = $Global:NewFiles.Contains($f.Name)
         $items.Add([pscustomobject]@{
             Name       = $f.Name
             Title      = (Get-HtmlTitle -Path $f.FullName)
             Badge      = $(if ($isNew) { '新增' } else { '已在站上' })
             BadgeColor = $(if ($isNew) { '#2A5D34' } else { '#8A9186' })
+            VisOnline  = $vis
+            VisOffline = $coll
         })
     }
+
+    $offline = Get-ChildItem -LiteralPath $OfflineDir -Filter *.html -File |
+               Sort-Object LastWriteTime -Descending
+    foreach ($f in $offline) {
+        $items.Add([pscustomobject]@{
+            Name       = $f.Name
+            Title      = (Get-HtmlTitle -Path $f.FullName)
+            Badge      = '已下架'
+            BadgeColor = '#B08A3E'
+            VisOnline  = $coll
+            VisOffline = $vis
+        })
+    }
+
     $LstFiles.ItemsSource = $items
-    return $files.Count
+    return $online.Count
 }
 
 function Add-HtmlFiles {
@@ -411,25 +475,47 @@ $LstFiles.AddHandler(
         $name = [string]$btn.Tag
         if ([string]::IsNullOrWhiteSpace($name)) { return }
 
-        $r = [System.Windows.MessageBox]::Show(
-            "確定要把『$name』從網站下架嗎？`r`n`r`n檔案會從 docs\ 資料夾刪除，" +
-            "按下『發布到網站』之後這一頁就會變成 404。`r`n`r`n" +
-            "注意：Git 會保留歷史紀錄，真正的機密內容刪掉仍可能被翻出來。",
-            "確認下架",
-            [System.Windows.MessageBoxButton]::YesNo,
-            [System.Windows.MessageBoxImage]::Warning)
-        if ($r -ne [System.Windows.MessageBoxResult]::Yes) { return }
+        $action = [string]$btn.Content
+        Ensure-Dirs
 
-        $path = Join-Path $DocsDir $name
         try {
-            if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force }
-            [void]$Global:NewFiles.Remove($name)
-            if (-not $Global:RemovedFiles.Contains($name)) { [void]$Global:RemovedFiles.Add($name) }
-            [void](Refresh-FileList)
-            Write-Log ("已從 docs\ 移除：" + ($Global:RemovedFiles -join '、') +
-                       "`r`n`r`n還沒真正下架。按右下角『發布到網站』才會生效。")
+            if ($action -eq '下架') {
+                $src = Join-Path $DocsDir $name
+                $dst = Join-Path $OfflineDir $name
+                if (-not (Test-Path -LiteralPath $src)) { Write-Log "找不到檔案：$name"; return }
+                if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Force }
+                Move-Item -LiteralPath $src -Destination $dst -Force
+
+                [void]$Global:NewFiles.Remove($name)
+                if (-not $Global:RemovedFiles.Contains($name)) { [void]$Global:RemovedFiles.Add($name) }
+                [void](Refresh-FileList)
+                Write-Log ("已下架（檔案沒有刪掉）：" + ($Global:RemovedFiles -join '、') +
+                           "`r`n檔案已移到 _offline\ 資料夾，隨時可以按『重新上架』放回去。" +
+                           "`r`n`r`n網站還沒更新。按右下角『發布到網站』才會真正生效。")
+            }
+            else {
+                $src = Join-Path $OfflineDir $name
+                $dst = Join-Path $DocsDir $name
+                if (-not (Test-Path -LiteralPath $src)) { Write-Log "找不到檔案：$name"; return }
+                if (Test-Path -LiteralPath $dst) {
+                    $r = [System.Windows.MessageBox]::Show(
+                        "docs\ 裡已經有同名的『$name』。要用 _offline\ 這一份覆蓋嗎？",
+                        "檔案已存在",
+                        [System.Windows.MessageBoxButton]::YesNo,
+                        [System.Windows.MessageBoxImage]::Question)
+                    if ($r -ne [System.Windows.MessageBoxResult]::Yes) { return }
+                    Remove-Item -LiteralPath $dst -Force
+                }
+                Move-Item -LiteralPath $src -Destination $dst -Force
+
+                [void]$Global:RemovedFiles.Remove($name)
+                [void]$Global:NewFiles.Add($name)
+                [void](Refresh-FileList)
+                Write-Log ("已放回 docs\：$name" +
+                           "`r`n`r`n網站還沒更新。按右下角『發布到網站』才會上線。")
+            }
         } catch {
-            Write-Log ("[錯誤] 刪除失敗：" + $_.Exception.Message)
+            Write-Log ("[錯誤] " + $_.Exception.Message)
         }
     })
 
