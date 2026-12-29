@@ -71911,7 +71911,7 @@ async function send(o,okMsg,quiet){
  const toast=quiet?()=>{}:say;
  if((o.c==="select"||o.c==="insert"||o.c==="all")&&!me.name)await askName();
  const done=r=>{if(okMsg||!r.ok)toast(r.ok?okMsg:r.msg||"伴唱機沒有接受",!r.ok);return r.ok?r:false};
- if(!ready||Date.now()-seen>40000){toast(ready?"轉接站沒有開，請主人確認手機":"還在連線，請稍等",true);return false}
+ if(!live()){toast("重新連線中，請稍等");wake();for(let i=0;i<24&&!live();i++)await new Promise(f=>setTimeout(f,500));if(!live()){toast("連不到主人的手機，請確認轉接站開著",true);return false}}
  if(LOCAL){try{const r=await api("cmd",{...o,u:me.name,d:me.dev});poll();return done(r)}catch{toast("沒有收到回應，請再按一次",true);return false}}
  let id;try{id=await post(o)}catch{toast("送出失敗，請再按一次",true);return false}
  const r=await new Promise(f=>{wait.set(id,f);setTimeout(()=>f(null),6000)});wait.delete(id);
@@ -71931,23 +71931,28 @@ async function incoming(p){
 function net(){const n=$("#net"),live=ready&&Date.now()-seen<40000;
  n.className=live&&state.machine?"ok":ready?"bad":"";
  n.textContent=!key?"網址不完整":!ready?"連線中…":!live?"等待轉接站":state.machine?"已連上伴唱機":"伴唱機沒有回應"}
+/* A sleeping phone or a change of network can kill the connection without a close event, so never wait for one. */
+const live=()=>ready&&Date.now()-seen<30000;
+function redial(next){const w=ws;ws=null;ready=false;if(w){w.done();try{w.close()}catch{}}if(next)ri++;net();connect()}
+function wake(){if(!key)return;if(LOCAL)poll();else if(hk&&(!ready||Date.now()-seen>14000))redial(false)}
 function connect(){
  let buf=new Uint8Array(0),ping,first;ready=false;net();
  const w=ws=new WebSocket(RELAYS[ri%RELAYS.length],"mqtt");w.binaryType="arraybuffer";
- const giveUp=setTimeout(()=>w.close(),9000);
- w.onopen=()=>w.send(pkt(0x10,join(str("MQTT"),4,2,0,45,str("web-"+rnd(6)))));
- w.onmessage=e=>{buf=join(buf,new Uint8Array(e.data));
+ const giveUp=setTimeout(()=>ws===w&&redial(true),9000);
+ w.done=()=>{clearTimeout(giveUp);clearTimeout(first);clearInterval(ping)};
+ w.onopen=()=>ws===w&&w.send(pkt(0x10,join(str("MQTT"),4,2,0,45,str("web-"+rnd(6)))));
+ w.onmessage=e=>{if(ws!==w)return;buf=join(buf,new Uint8Array(e.data));
   for(;;){let n=0,s=0,i=1,b;do{if(i>=buf.length)return;b=buf[i++];n|=(b&127)<<s;s+=7}while(b&128);
    if(buf.length<i+n)return;const h=buf[0]>>4,p=buf.slice(i,i+n);buf=buf.slice(i+n);
    if(h===2){if(p[1]){w.close();return}w.send(pkt(0x82,join(0,1,str(topic+"/s"),0)))}
    else if(h===9){clearTimeout(giveUp);ready=true;net();post({c:"hello"});ping=setInterval(()=>w.readyState===1&&w.send(join(0xC0,0)),20000);
-    first=setTimeout(()=>{if(Date.now()-seen>9000)w.close()},16000)}
+    first=setTimeout(()=>{if(ws===w&&Date.now()-seen>9000)redial(true)},12000)}
    else if(h===3){const l=p[0]<<8|p[1];incoming(p.slice(2+l))}}};
- w.onclose=()=>{clearTimeout(giveUp);clearTimeout(first);clearInterval(ping);if(ws===w){ready=false;ri++;net();setTimeout(connect,1500)}};
+ w.onclose=()=>{w.done();if(ws===w){ready=false;ri++;net();setTimeout(()=>ws===w&&connect(),1500)}};
 }
-document.addEventListener("visibilitychange",()=>{if(LOCAL){if(!document.hidden&&key)poll();return}if(!document.hidden&&ready&&Date.now()-seen>15000)ws.close()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake()});addEventListener("pageshow",e=>{if(e.persisted)wake()});addEventListener("online",wake);
 addEventListener("hashchange",()=>location.reload());
-setInterval(net,5000);
+setInterval(()=>{net();if(!LOCAL&&key&&ready&&!document.hidden&&Date.now()-seen>26000)redial(true)},4000);
 const top24=topSingers(S);
 (async()=>{render();paint();
  if(!key){net();$("#res").prepend(el("p","msg","這個網址少了聚會密碼，請向主人要完整的網址。現在可以先找歌，但還不能點。"));return}
