@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612300537">
+<meta name="build" content="202612300630">
 <meta name="api" content="2">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -163,12 +163,12 @@ li.now{background:#050920;border:0;box-shadow:inset 0 0 0 1px #26336e;border-rad
 .drive .key{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:5.6rem;border-radius:.95rem;font-size:.98rem}.drive .i{width:1.9rem;height:1.9rem}
 .drive #pp{background:var(--hot);color:var(--ink);font-size:1.05rem}.drive #pp .i{width:2.4rem;height:2.4rem}
 .key.arm{background:var(--pink);color:var(--ink)}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}.duo .key,.mood .key{display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:3.7rem;font-size:1.05rem}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}.duo .key{display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:3.7rem;font-size:1.05rem}
 .key.on{background:var(--text);color:var(--bg)}
 .knob{display:grid;grid-template-columns:auto 1fr 11.6rem;align-items:center;gap:.7rem;padding:.55rem 0}.knob>.i{color:var(--teal)}.knob>span{font-weight:600}.knob+.knob{border-top:1px solid var(--line)}.knob:first-child{padding-top:0}.knob:last-child{padding-bottom:0}
 .rock{display:grid;grid-template-columns:1fr 1.15fr 1fr;border-radius:.85rem;background:var(--tile);box-shadow:inset 0 1px 0 #ffffff24,0 .18rem 0 var(--edge);overflow:hidden}.rock.two{grid-template-columns:1fr 1fr}
 .rock .key{background:none;box-shadow:none;border-radius:0;min-height:3.3rem;display:grid;place-items:center;padding:0;font-size:.9rem;transform:none}.rock .key+.key{box-shadow:-1px 0 0 #18235c}.rock .key:active{background:#4055b5}.rock .key.on{background:var(--pink);color:var(--ink)}.rock b{font-size:1.02rem}
-.mood{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}.mood .key{flex-direction:column;gap:.25rem;min-height:4.8rem;font-size:.98rem}.mood .i{width:1.75rem;height:1.75rem}.mood :nth-child(1) .i{color:var(--hot)}.mood :nth-child(2) .i{color:var(--pink)}.mood :nth-child(3) .i{color:var(--teal);transform:rotate(180deg)}
+
 .sw{padding:.8rem 0;gap:.8rem;border-color:var(--line)}.sw span{flex:1;font-weight:600}.sw>.i{color:var(--teal)}.sw:first-child{padding-top:.1rem}.sw i{background:#0a1030;box-shadow:inset 0 0 0 1px #3a4a94}
 .data{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.8rem;padding:.75rem 0}.data>.i{color:var(--teal)}.data b{display:block;font-weight:600}.data small{color:var(--dim);font-size:.85rem}#chl+#cl:not([hidden]){border-top:1px solid var(--line)}.data[hidden]{display:none!important}
 dialog{border-radius:1.2rem}dialog .act{box-shadow:none;min-height:3.2rem}dialog .act.pri{box-shadow:0 .18rem 0 #c79a00}dialog .act.sec{background:#e3e8f7}#fl button{display:flex;align-items:center}#fl .fs{color:#b07a00;display:block}
@@ -205,16 +205,14 @@ dialog{border-radius:1.2rem}dialog .act{box-shadow:none;min-height:3.2rem}dialog
  <div class="knob"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>麥克風</span><div class="rock two"><button class="key" data-c="mic_vol_dn" aria-label="麥克風小聲"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><button class="key" data-c="mic_vol_up" aria-label="麥克風大聲"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>
  <div class="knob"><svg class="i" aria-hidden="true"><use href="#i-echo"/></svg><span>回音</span><div class="rock two"><button class="key" data-c="mic_echo_dn" aria-label="回音減少"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><button class="key" data-c="mic_echo_up" aria-label="回音增加"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>
  <div class="knob"><svg class="i" aria-hidden="true"><use href="#i-sharp"/></svg><span>升降 Key</span><div class="rock"><button class="key" data-c="music_key_dn" aria-label="降 Key"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><button class="key" data-c="music_key_org" aria-label="還原原 Key">原 Key</button><button class="key" data-c="music_key_up" aria-label="升 Key"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>
- </div>
- <h2>氣氛</h2>
- <div class="deck mood"><button class="key" data-c="qifen_hecai"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg><span class="l">喝采</span></button><button class="key" data-c="qifen_huanhu"><svg class="i" aria-hidden="true"><use href="#i-party"/></svg><span class="l">歡呼</span></button><button class="key" data-c="qifen_daocai"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg><span class="l">倒采</span></button></div></div>
+ </div></div>
  <div class="hostonly"><h2>朋友可以做什麼</h2>
  <div class="deck">
  <button class="sw" role="switch" data-r="insert"><svg class="i" aria-hidden="true"><use href="#i-top"/></svg><span>插播和插隊</span><i></i></button>
  <button class="sw" role="switch" data-r="cut"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg><span>切歌、重唱和暫停</span><i></i></button>
  <button class="sw" role="switch" data-r="del"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg><span>刪除別人點的歌</span><i></i></button>
  <button class="sw" role="switch" data-r="cloud" id="rc"><svg class="i" aria-hidden="true"><use href="#i-cloud"/></svg><span>搜尋和點播雲端歌曲</span><i></i></button>
- <button class="sw" role="switch" data-r="remote"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>調音量、Key 和氣氛音效</span><i></i></button>
+ <button class="sw" role="switch" data-r="remote"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>調音量和升降 Key</span><i></i></button>
  <div class="knob" style="padding-top:.9rem"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>每人最多先排</span><div class="rock"><button class="key" id="mxd" aria-label="減少"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><b class="key" id="mx">3</b><button class="key" id="mxu" aria-label="增加"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>
  </div>
  <h2>歌單資料</h2>
