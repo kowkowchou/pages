@@ -87,6 +87,7 @@ dialog::backdrop{background:#080d24cc}
 dialog h2{color:var(--ink);font-size:1.25rem;margin:0 0 .3rem}
 dialog input{width:100%;padding:.8rem;border:2px solid var(--line);border-radius:.6rem;margin:.9rem 0;background:#fff}
 dialog .act{width:100%}
+li.sub{padding:1rem 0 .3rem;border:0;color:var(--dim);font-weight:600}li.now{background:var(--card);border:1px solid var(--hot);border-radius:.8rem;padding:.9rem .8rem}li.now .n{color:var(--hot);font-size:1.3rem}
 .msg{color:var(--dim);padding:1.6rem 0}
 .n{width:1.8rem;color:var(--dim);font-variant-numeric:tabular-nums;text-align:center;flex:none}
 .key{background:var(--card);border:1px solid var(--line);border-radius:.8rem;min-height:3.8rem;font-weight:700;padding:.4rem}
@@ -71872,11 +71873,14 @@ function paint(){
  need(s.queue,()=>{lastQ="";paint()});
  const ul=$("#ql");ul.replaceChildren();
  if(!s.queue.length){ul.append(el("p","msg","還沒有人點歌，去搜一首吧。"));return}
- s.queue.forEach((no,i)=>{const g=byNo.get(no)||{t:"歌號 "+no,a:"",b:""},li=el("li"),t=el("div","t");const w=(s.who||[])[i],sm=el("small");if(w)sm.append(el("span","by",w+"　"));sm.append(label(g));const bt=el("b","",g.t);tags(bt,g);t.append(bt,sm);
+ s.queue.forEach((no,i)=>{const g=byNo.get(no)||{t:"歌號 "+no,a:"",b:""},li=el("li"),t=el("div","t");const w=(s.who||[])[i],sm=el("small");if(!i){li.className="now";ul.append(el("li","sub",s.paused?"暫停中":"正在播放"))}else if(i===1)ul.append(el("li","sub","接下來"));if(w)sm.append(el("span","by",w+"　"));sm.append(label(g));const bt=el("b","",g.t);tags(bt,g);t.append(bt,sm);
   const own=(s.pub||[])[i]&&s.pub[i]===me.dev.split(".")[0],u=el("button","act sec ins","插隊");u.onclick=()=>send({c:"up",a:i,n:no},"已插隊："+g.t);
-  const d=el("button","act sec","刪除");arm(d,"確定刪除",()=>send({c:"del",a:i,n:no},"已刪除："+g.t));
-  li.append(el("span","n",i+1),t,u);if(own||can("del"))li.append(d);ul.append(li)});
+  const d=el("button","act sec","刪除");arm(d,"確定刪除",()=>del(i,no,g.t));
+  if(!i)li.append(el("span","n","♪"),t);else{li.append(el("span","n",i),t);if(i>1)li.append(u);if(own||can("del"))li.append(d)}ul.append(li)});
 }
+/* the machine never answers a delete, so watch its list before claiming success */
+async function del(i,no,t){const n=()=>state.queue.filter(x=>x===no).length,was=n();if(!await send({c:"del",a:i,n:no},null))return;
+ for(let k=0;k<12;k++){if(n()<was){toast("已刪除："+t);return}await new Promise(f=>setTimeout(f,400))}toast("伴唱機沒有刪掉「"+t+"」，請再試一次",true)}
 document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>state&&state.rules&&send({c:"rules",a:{...state.rules,[b.dataset.r]:!state.rules[b.dataset.r]}},"已更新"));
 const mx=d=>()=>state&&state.rules&&send({c:"rules",a:{...state.rules,max:Math.max(0,Math.min(20,state.rules.max+d))}},"已更新");$("#mxd").onclick=mx(-1);$("#mxu").onclick=mx(1);
 
