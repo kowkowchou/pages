@@ -71879,8 +71879,8 @@ function paint(){
   if(!i)li.append(el("span","n","♪"),t);else{li.append(el("span","n",i),t);if(i>1)li.append(u);if(own||can("del"))li.append(d)}ul.append(li)});
 }
 /* the machine never answers a delete, so watch its list before claiming success */
-async function del(i,no,t){const n=()=>state.queue.filter(x=>x===no).length,was=n();if(!await send({c:"del",a:i,n:no},null))return;
- for(let k=0;k<12;k++){if(n()<was){toast("已刪除："+t);return}await new Promise(f=>setTimeout(f,400))}toast("伴唱機沒有刪掉「"+t+"」，請再試一次",true)}
+async function del(i,no,t){const n=()=>state.queue.filter(x=>x===no).length,was=n();if(!await send({c:"del",a:i,n:no},"刪除中…"))return;
+ for(let k=0;k<27;k++){if(n()<was){toast("已刪除："+t);return}await new Promise(f=>setTimeout(f,400))}toast("伴唱機沒有刪掉「"+t+"」",true)}
 document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>state&&state.rules&&send({c:"rules",a:{...state.rules,[b.dataset.r]:!state.rules[b.dataset.r]}},"已更新"));
 const mx=d=>()=>state&&state.rules&&send({c:"rules",a:{...state.rules,max:Math.max(0,Math.min(20,state.rules.max+d))}},"已更新");$("#mxd").onclick=mx(-1);$("#mxu").onclick=mx(1);
 
