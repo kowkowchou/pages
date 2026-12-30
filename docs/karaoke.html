@@ -2,15 +2,15 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612300514">
+<meta name="build" content="202612300537">
 <meta name="api" content="2">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#101a42">
+<meta name="theme-color" content="#0e1638">
 <title>今晚點歌</title>
 <style>
-:root{--bg:#101a42;--card:#1f2e70;--tile:#26367a;--line:#34468c;--teal:#58d3e0;--text:#f5f7ff;--dim:#aab6e6;--hot:#ffd23f;--ink:#1a1a2e;--pink:#ff7eb0;--ok:#7be0a4}
+:root{--bg:#0e1638;--deck:#172150;--card:#223073;--tile:#2a3a85;--line:#2c3a78;--edge:#070c24;--teal:#58d3e0;--text:#f5f7ff;--dim:#aab6e6;--hot:#ffd23f;--ink:#1a1a2e;--pink:#ff7eb0;--ok:#7be0a4}
 *{box-sizing:border-box;margin:0}
 html{font-size:clamp(16px,14.5px + .3vw,22px);-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--text);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.45;min-height:100dvh}
@@ -121,53 +121,112 @@ nav em{position:absolute;left:1.15rem;top:-.3rem;min-width:1.25rem;padding:0 .3r
  main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 3rem;align-items:start}
  .pane{display:block!important}#p-find{grid-row:1/3}nav{display:none}.wrap{padding-bottom:3rem}#toast{bottom:2rem}
 }
-@media(prefers-reduced-motion:reduce){.sweep.go{animation:none;background-position:0 0}#toast{transition:none}}
+[hidden]{display:none!important}
+/* one icon set, one kind of key: a lit top edge and a dark lip that disappears when pressed */
+.i{width:1.45rem;height:1.45rem;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.key,.ra,.tiles button,.tabs button,.big button,.act{box-shadow:inset 0 1px 0 #ffffff24,0 .18rem 0 var(--edge);transition:transform .07s,box-shadow .07s}
+.key:active,.ra:active,.tiles button:active,.tabs button:active,.big button:active,.act:active{transform:translateY(.16rem);box-shadow:inset 0 1px 0 #ffffff14,0 0 0 var(--edge);filter:none}
+.key,.act.sec{border:0;background:var(--tile)}
+.act{display:inline-flex;align-items:center;justify-content:center;gap:.45rem}.act .i{width:1.2rem;height:1.2rem}
+.ra{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;width:3.35rem;height:3.35rem;border-radius:.75rem;background:var(--tile);font-size:.76rem;font-weight:700;line-height:1.2;white-space:nowrap;flex:none}
+.ra .i{width:1.3rem;height:1.3rem}.ra.pri{background:var(--hot);color:var(--ink)}.ra.pri .i{stroke-width:2.8}.ra.arm,.act.arm{background:var(--pink);color:var(--ink)}
+.ra:disabled,.act:disabled{opacity:.5}
+header{align-items:center;padding:1.1rem 0 .8rem}h1{font-size:1.75rem;font-weight:900;line-height:1.2}
+#net{display:flex;align-items:center;gap:.4rem;text-align:left;margin-top:.15rem;font-size:.82rem}#net::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:currentColor;flex:none}
+#me{display:flex;align-items:center;gap:.4rem;text-decoration:none;background:var(--deck);color:var(--text);border-radius:2rem;padding:.5rem .95rem .5rem .7rem;font-size:.92rem;font-weight:700;min-height:2.75rem;max-width:11rem}#me .i{width:1.2rem;height:1.2rem;color:var(--hot)}#me span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.find div>.i{position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:#5a658a;pointer-events:none}
+#q{padding-left:3.1rem;border-radius:.9rem}#clr{display:grid;place-items:center}#clr[hidden]{display:none}#clr .i{width:1.25rem;height:1.25rem}
+li{padding:.75rem 0;gap:.55rem}.t b{line-height:1.4}
+.star{display:grid;place-items:center;height:3.35rem;margin-left:-.35rem}.star .i{width:1.6rem;height:1.6rem;stroke-width:1.7}.star.on .i,.fs.on .i{fill:currentColor}
+#fb{background:var(--deck);color:var(--text);padding:.8rem 1rem;font-size:1.08rem;gap:.7rem}#fb .i{color:var(--hot)}#fb>.i:first-child{fill:currentColor}#fb span:last-of-type{margin-left:auto;color:var(--dim);font-size:.92rem}#fb>.i:last-child{color:var(--dim);width:1.1rem;height:1.1rem}
+#fbt::first-letter{color:inherit}
+.seg{background:var(--deck);border:0;border-radius:.9rem;padding:.25rem;gap:.25rem;overflow:visible}.seg button{display:flex;align-items:center;justify-content:center;gap:.45rem;border-radius:.7rem;padding:.65rem .3rem;color:var(--dim)}.seg .on{color:var(--bg)}.seg .i{width:1.2rem;height:1.2rem}
+.chips button,.cats button{border:0;background:var(--deck);border-radius:2rem;padding:.5rem 1rem;font-weight:600}.cats .on{background:var(--text)}
+.tiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;min-height:5.2rem;font-size:1.02rem;background:var(--card)}
+.tiles .i,.tiles i{color:var(--teal);width:1.75rem;height:1.75rem;font:700 1.5rem/1.75rem "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;text-align:center;white-space:nowrap}
+.big button{position:relative;overflow:hidden}.big .y .i,.big .c .i{position:absolute;right:.75rem;bottom:.8rem;width:2.1rem;height:2.1rem;stroke-width:1.8}
+.big .y,.big .c{gap:1.3rem;min-height:6.7rem}.big .y span,.big .c span{max-width:7rem}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:.45rem;background:var(--card);font-size:1.08rem}.tabs .i{width:1.25rem;height:1.25rem}
+#bar button{display:grid;place-items:center}
+/* the lyric screen: what the room's TV is showing right now */
+.scr{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:.8rem;width:100%;text-align:left;background:#050920;border-radius:1rem;padding:.9rem 1.1rem;margin:0 0 1rem;box-shadow:inset 0 0 0 1px #26336e}
+.scr[hidden]{display:none}.scr small{display:block;color:var(--dim);font-size:.84rem}.scr b{display:block;font-size:1.55rem;font-weight:900;line-height:1.3;overflow-wrap:anywhere;margin:.1rem 0}.scr b span,#now b span{color:var(--text)}.scr p{color:#c3ccf0;font-size:.95rem}.scr .nx{margin-top:.5rem;padding-top:.5rem;border-top:1px solid #1d2857}
+.scr .by,#now .by{color:var(--hot);font-weight:700}#now{padding:.9rem 1.1rem;border-radius:1rem;margin-bottom:.9rem;display:grid}#now[hidden]{display:none}
+#p-ctl .scr{padding:1.2rem 1.2rem 1.1rem;margin-top:.2rem}#p-ctl .scr b{font-size:1.9rem}
+.eq{display:flex;align-items:flex-end;gap:.2rem;height:1.6rem}.eq i{width:.26rem;height:100%;border-radius:.1rem;background:var(--pink);transform-origin:bottom;transform:scaleY(.25)}
+.eq.go i{animation:eq .9s ease-in-out infinite alternate}.eq i:nth-child(2){animation-duration:.6s!important}.eq i:nth-child(3){animation-duration:.75s!important}.eq i:nth-child(4){animation-duration:.5s!important}@keyframes eq{to{transform:scaleY(1)}}
+li.now{background:#050920;border:0;box-shadow:inset 0 0 0 1px #26336e;border-radius:1rem;padding:1rem 1.1rem;gap:.9rem}li.now b{font-size:1.25rem}li.off .n{display:grid;place-items:center}li.off .n .i{width:1rem;height:1rem}
+/* remote */
+#p-ctl h2,#p-list li.sub{font-size:.95rem;color:var(--dim)}#p-ctl h2{margin:1.3rem 0 .5rem}
+.deck{background:var(--deck);border-radius:1.1rem;padding:.9rem}
+.drive{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:.7rem}
+.drive .key{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:5.6rem;border-radius:.95rem;font-size:.98rem}.drive .i{width:1.9rem;height:1.9rem}
+.drive #pp{background:var(--hot);color:var(--ink);font-size:1.05rem}.drive #pp .i{width:2.4rem;height:2.4rem}
+.key.arm{background:var(--pink);color:var(--ink)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}.duo .key,.mood .key{display:flex;align-items:center;justify-content:center;gap:.55rem;min-height:3.7rem;font-size:1.05rem}
+.key.on{background:var(--text);color:var(--bg)}
+.knob{display:grid;grid-template-columns:auto 1fr 11.6rem;align-items:center;gap:.7rem;padding:.55rem 0}.knob>.i{color:var(--teal)}.knob>span{font-weight:600}.knob+.knob{border-top:1px solid var(--line)}.knob:first-child{padding-top:0}.knob:last-child{padding-bottom:0}
+.rock{display:grid;grid-template-columns:1fr 1.15fr 1fr;border-radius:.85rem;background:var(--tile);box-shadow:inset 0 1px 0 #ffffff24,0 .18rem 0 var(--edge);overflow:hidden}.rock.two{grid-template-columns:1fr 1fr}
+.rock .key{background:none;box-shadow:none;border-radius:0;min-height:3.3rem;display:grid;place-items:center;padding:0;font-size:.9rem;transform:none}.rock .key+.key{box-shadow:-1px 0 0 #18235c}.rock .key:active{background:#4055b5}.rock .key.on{background:var(--pink);color:var(--ink)}.rock b{font-size:1.02rem}
+.mood{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}.mood .key{flex-direction:column;gap:.25rem;min-height:4.8rem;font-size:.98rem}.mood .i{width:1.75rem;height:1.75rem}.mood :nth-child(1) .i{color:var(--hot)}.mood :nth-child(2) .i{color:var(--pink)}.mood :nth-child(3) .i{color:var(--teal);transform:rotate(180deg)}
+.sw{padding:.8rem 0;gap:.8rem;border-color:var(--line)}.sw span{flex:1;font-weight:600}.sw>.i{color:var(--teal)}.sw:first-child{padding-top:.1rem}.sw i{background:#0a1030;box-shadow:inset 0 0 0 1px #3a4a94}
+.data{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.8rem;padding:.75rem 0}.data>.i{color:var(--teal)}.data b{display:block;font-weight:600}.data small{color:var(--dim);font-size:.85rem}#chl+#cl:not([hidden]){border-top:1px solid var(--line)}.data[hidden]{display:none!important}
+dialog{border-radius:1.2rem}dialog .act{box-shadow:none;min-height:3.2rem}dialog .act.pri{box-shadow:0 .18rem 0 #c79a00}dialog .act.sec{background:#e3e8f7}#fl button{display:flex;align-items:center}#fl .fs{color:#b07a00;display:block}
+#toast{display:flex;align-items:center;gap:.6rem;border-radius:2rem;padding:.7rem 1.3rem .7rem 1rem;width:max-content;box-shadow:0 .5rem 1.6rem #050a20c0}#toast .i{width:1.3rem;height:1.3rem;color:#0c8a4b;stroke-width:2.8}#toast.bad .i{color:var(--ink)}
+.msg{line-height:1.6}
+@media(min-width:62rem){#p-ctl .scr{display:none}#p-ctl{margin-top:1.6rem}}
+@media(max-width:22rem){.knob{grid-template-columns:auto 1fr 9.4rem}}
+@media(prefers-reduced-motion:reduce){.sweep.go,.eq.go i{animation:none}.eq i{transform:scaleY(.6)}.sweep.go{background-position:0 0}#toast{transition:none}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 4.8v14.4L19 12z" fill="currentColor"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M5.5 5.5v13L15 12z" fill="currentColor"/><path d="M19 5v14"/></symbol><symbol id="i-again" viewBox="0 0 24 24"><path d="M4.2 9.5A8.2 8.2 0 1 1 4 13.5M4 4.5v5h5"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol><symbol id="i-voice" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.6"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0M17 6.5a4.5 4.5 0 0 1 0 6M20 4a8.5 8.5 0 0 1 0 11"/></symbol><symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l5 4.5V5l-5 4.5zM16 9a4.2 4.2 0 0 1 0 6M18.8 6.2a8.2 8.2 0 0 1 0 11.6"/></symbol><symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l5 4.5V5l-5 4.5zM16.5 9.5l5 5M21.5 9.5l-5 5"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></symbol><symbol id="i-echo" viewBox="0 0 24 24"><path d="M4 10.5v3M8 8a6 6 0 0 1 0 8M12.2 5.2a10 10 0 0 1 0 13.6M16.5 2.8a14 14 0 0 1 0 18.4"/></symbol><symbol id="i-sharp" viewBox="0 0 24 24"><path d="M9.5 4v17M15.5 3v17M5.5 10l13.5-2.6M5.5 16.6 19 14"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M7 10.5V21M15 6l-1 4.5h5.6a2 2 0 0 1 1.9 2.5l-2 6.5a2 2 0 0 1-1.9 1.5H4.5a2 2 0 0 1-2-2v-6.5a2 2 0 0 1 2-2h2.300a2 2 0 0 0 1.800-1.100L12 3a3 3 0 0 1 3 3z"/></symbol><symbol id="i-party" viewBox="0 0 24 24"><path d="M3.500 20.500 8.500 7.500l8 8zM13.500 3.500c1.300 1.200 1.300 3 .2 4.300M20.500 10.300c-1.200-1.300-3-1.300-4.300-.2M20 4l-3 3M8.500 3v.01M21 15.500v.01"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-go" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.200l2.700 5.600 6.100.8-4.500 4.200 1.100 6.100L12 17l-5.400 2.900 1.100-6.100L3.200 9.600l6.100-.8z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.500 7V4h5v3M6 7l1 13.500h10L18 7M10 11v5.500M14 11v5.500"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 9.500h10a5.500 5.500 0 0 1 0 11H9M8 5.500l-4 4 4 4"/></symbol><symbol id="i-top" viewBox="0 0 24 24"><path d="M5 4h14M12 20.500V9M6.500 14 12 8.500l5.500 5.500"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500a7.500 7.500 0 0 1 15 0"/></symbol><symbol id="i-crown" viewBox="0 0 24 24"><path d="M4 18.500h16M4 15 3 7l5 3.500L12 4.500l4 6L21 7l-1 8z"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h9"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5.200l3.500 2"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 19a4.500 4.500 0 0 1-.5-9 6 6 0 0 1 11.500 1.200A4 4 0 0 1 17.500 19z"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8.200 8.200 0 0 0-14.500-3.800L3.500 9.500M3.500 4.500v5h5M4 13a8.200 8.200 0 0 0 14.500 3.800l2-2.300M20.500 19.500v-5h-5"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M4.500 20h15"/></symbol><symbol id="i-load" viewBox="0 0 24 24"><path d="M12 16V5M7 9.500l5-5 5 5M4.500 20h15"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M5 4v5M5 13v7M12 4v9M12 17v3M19 4v3M19 11v9M2.500 11h5M9.500 15h5M16.500 9h5"/></symbol><symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="4.500" width="18" height="12.500" rx="2"/><path d="M8 21h8M10.500 8.500v4.500l4-2.200z"/></symbol><symbol id="i-keys" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 12v7M15 12v7M9 5v7M15 5v7" /><path d="M9 5v6.500M15 5v6.500" stroke-width="4" stroke-linecap="butt"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.500 5 12.500 0 18M12 3c-5 5.500-5 12.500 0 18"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M11 4l1.900 5.600L18.500 11.500l-5.600 1.900L11 19l-1.900-5.600L3.500 11.500l5.600-1.900zM19 3v4M17 5h4M19.500 17v3M18 18.500h3"/></symbol><symbol id="i-duet" viewBox="0 0 24 24"><circle cx="8.500" cy="8.500" r="3.500"/><path d="M2.500 20a6 6 0 0 1 12 0M15 5.200a3.500 3.500 0 0 1 0 6.600M17.500 14.800A6 6 0 0 1 21.500 20"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></symbol><symbol id="i-kid" viewBox="0 0 24 24"><path d="M12 15c3.500 0 6-3 6-6.300A6 6 0 0 0 6 8.700C6 12 8.500 15 12 15zM12 15l-1.300 2h2.600zM12 17c0 2-2 2-2 4.500"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M6.500 20v-6h3v6M10.500 20V6h3v14M14.500 20v-9.500h3V20"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.500v5.500M12 16.500v.01"/></symbol></svg>
 <div class="wrap">
-<header><h1><span class="sweep go">今晚點歌</span></h1><div><div id="net" role="status">連線中…</div><div style="text-align:right"><button id="me"></button></div></div></header>
+<header><div><h1><span class="sweep go">今晚點歌</span></h1><div id="net" role="status">連線中…</div></div><button id="me"></button></header>
 <main>
 <section class="pane on" id="p-find">
- <button id="now" hidden></button>
- <div class="find"><div><input id="q" type="search" placeholder="歌名、歌手或歌號" aria-label="搜尋歌名、歌手或歌號" autocomplete="off" enterkeyhint="search"><button id="clr" aria-label="清除搜尋" hidden>✕</button></div></div>
- <button id="fb" class="hostonly"><span id="fbt">★ 我的歌單</span><span id="fbn"></span></button>
+ <button id="now" class="scr" hidden></button>
+ <div class="find"><div><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="歌名、歌手或歌號" aria-label="搜尋歌名、歌手或歌號" autocomplete="off" enterkeyhint="search"><button id="clr" aria-label="清除搜尋" hidden><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div></div>
+ <button id="fb" class="hostonly"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg><span id="fbt">我的歌單</span><span id="fbn"></span><svg class="i" aria-hidden="true"><use href="#i-go"/></svg></button>
  <div id="home"><div class="big" id="big"></div><div class="tiles" id="tiles"></div></div>
- <div id="bar"><button aria-label="回上一頁" id="bk">‹</button><h2 id="bt"></h2></div>
+ <div id="bar"><button aria-label="回上一頁" id="bk"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button><h2 id="bt"></h2></div>
  <div id="res"></div>
 </section>
-<section class="pane" id="p-list"><div class="seg"><button class="on" id="sq">已點清單</button><button id="sh">唱過的歌</button></div><ul id="ql"></ul><div id="hl" hidden></div></section>
+<section class="pane" id="p-list"><div class="seg"><button class="on" id="sq"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>已點清單</button><button id="sh"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>唱過的歌</button></div><ul id="ql"></ul><div id="hl" hidden></div></section>
 <section class="pane" id="p-ctl">
  <p class="msg lock" hidden>主人沒有開放遙控。想調音量或切歌，請直接跟主人說。</p>
- <h2 class="cut">播放</h2>
- <div class="g3 cut"><button class="key" data-c="play">播放</button><button class="key" data-c="pause">暫停</button><button class="key" data-c="next" data-arm="再按一次切歌">切歌</button></div>
- <div class="g2 cut"><button class="key" data-c="again" data-arm="再按一次重唱">重唱</button></div>
+ <button id="now2" class="scr"></button>
+ <div class="deck drive cut"><button class="key" data-c="again" data-arm="再按一次"><svg class="i" aria-hidden="true"><use href="#i-again"/></svg><span class="l">重唱</span></button><button class="key" id="pp"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg><span class="l">暫停</span></button><button class="key" data-c="next" data-arm="再按一次"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg><span class="l">切歌</span></button></div>
  <div class="rem"><h2>人聲</h2>
- <div class="g2"><button class="key" data-c="yuanchang">原唱</button><button class="key" data-c="banchang">伴唱</button></div>
- <h2>調整</h2>
- <div class="step"><span>音樂音量</span><button class="key" data-c="voldn" aria-label="音樂小聲">−</button><button class="key" data-c="volup" aria-label="音樂大聲">＋</button></div>
- <div class="step"><span>麥克風音量</span><button class="key" data-c="mic_vol_dn" aria-label="麥克風小聲">−</button><button class="key" data-c="mic_vol_up" aria-label="麥克風大聲">＋</button></div>
- <div class="step"><span>回音</span><button class="key" data-c="mic_echo_dn" aria-label="回音減少">−</button><button class="key" data-c="mic_echo_up" aria-label="回音增加">＋</button></div>
- <div class="step"><span>升降 Key</span><button class="key" data-c="music_key_dn" aria-label="降 Key">−</button><button class="key" data-c="music_key_up" aria-label="升 Key">＋</button></div>
- <div class="g2"><button class="key" data-c="music_key_org">還原原 Key</button><button class="key" id="mute">靜音</button></div>
+ <div class="deck duo"><button class="key" data-c="yuanchang"><svg class="i" aria-hidden="true"><use href="#i-voice"/></svg><span class="l">原唱</span></button><button class="key" data-c="banchang"><svg class="i" aria-hidden="true"><use href="#i-note"/></svg><span class="l">伴唱</span></button></div>
+ <h2>聲音</h2>
+ <div class="deck">
+ <div class="knob"><svg class="i" aria-hidden="true"><use href="#i-vol"/></svg><span>音樂</span><div class="rock"><button class="key" data-c="voldn" aria-label="音樂小聲"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><button class="key" id="mute"><span class="l">靜音</span></button><button class="key" data-c="volup" aria-label="音樂大聲"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>
+ <div class="knob"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg><span>麥克風</span><div class="rock two"><button class="key" data-c="mic_vol_dn" aria-label="麥克風小聲"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><button class="key" data-c="mic_vol_up" aria-label="麥克風大聲"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>
+ <div class="knob"><svg class="i" aria-hidden="true"><use href="#i-echo"/></svg><span>回音</span><div class="rock two"><button class="key" data-c="mic_echo_dn" aria-label="回音減少"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><button class="key" data-c="mic_echo_up" aria-label="回音增加"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>
+ <div class="knob"><svg class="i" aria-hidden="true"><use href="#i-sharp"/></svg><span>升降 Key</span><div class="rock"><button class="key" data-c="music_key_dn" aria-label="降 Key"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><button class="key" data-c="music_key_org" aria-label="還原原 Key">原 Key</button><button class="key" data-c="music_key_up" aria-label="升 Key"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>
+ </div>
  <h2>氣氛</h2>
- <div class="g3"><button class="key" data-c="qifen_hecai">喝采</button><button class="key" data-c="qifen_huanhu">歡呼</button><button class="key" data-c="qifen_daocai">倒采</button></div></div>
+ <div class="deck mood"><button class="key" data-c="qifen_hecai"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg><span class="l">喝采</span></button><button class="key" data-c="qifen_huanhu"><svg class="i" aria-hidden="true"><use href="#i-party"/></svg><span class="l">歡呼</span></button><button class="key" data-c="qifen_daocai"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg><span class="l">倒采</span></button></div></div>
  <div class="hostonly"><h2>朋友可以做什麼</h2>
- <button class="sw" role="switch" data-r="insert"><span>插播和插隊</span><i></i></button>
- <button class="sw" role="switch" data-r="cut"><span>切歌、重唱和暫停</span><i></i></button>
- <button class="sw" role="switch" data-r="del"><span>刪除別人點的歌</span><i></i></button>
- <button class="sw" role="switch" data-r="cloud" id="rc"><span>搜尋和點播雲端歌曲</span><i></i></button>
- <button class="sw" role="switch" data-r="remote"><span>調音量、Key 和氣氛音效</span><i></i></button>
- <div class="step" style="margin-top:.8rem"><span>每人最多先排 <b id="mx">3</b></span><button class="key" id="mxd" aria-label="減少">−</button><button class="key" id="mxu" aria-label="增加">＋</button></div>
- <div id="chl"><h2>排行榜</h2><div class="row"><span class="t" id="cht"></span><button class="act sec" id="chu">更新</button></div></div>
- <div id="cl"><h2>雲端歌清單</h2><div class="row"><span class="t" id="ct"></span><button class="act sec" id="cu">更新</button></div></div></div>
+ <div class="deck">
+ <button class="sw" role="switch" data-r="insert"><svg class="i" aria-hidden="true"><use href="#i-top"/></svg><span>插播和插隊</span><i></i></button>
+ <button class="sw" role="switch" data-r="cut"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg><span>切歌、重唱和暫停</span><i></i></button>
+ <button class="sw" role="switch" data-r="del"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg><span>刪除別人點的歌</span><i></i></button>
+ <button class="sw" role="switch" data-r="cloud" id="rc"><svg class="i" aria-hidden="true"><use href="#i-cloud"/></svg><span>搜尋和點播雲端歌曲</span><i></i></button>
+ <button class="sw" role="switch" data-r="remote"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>調音量、Key 和氣氛音效</span><i></i></button>
+ <div class="knob" style="padding-top:.9rem"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>每人最多先排</span><div class="rock"><button class="key" id="mxd" aria-label="減少"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><b class="key" id="mx">3</b><button class="key" id="mxu" aria-label="增加"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div>
+ </div>
+ <h2>歌單資料</h2>
+ <div class="deck" id="data"><div class="data" id="chl"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span><b>排行榜</b><small id="cht"></small></span><button class="act sec" id="chu"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>更新</button></div>
+ <div class="data" id="cl"><svg class="i" aria-hidden="true"><use href="#i-cloud"/></svg><span><b>雲端歌清單</b><small id="ct"></small></span><button class="act sec" id="cu"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>更新</button></div></div></div>
 </section>
 </main>
 </div>
-<nav><button data-p="find" class="on"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></i>點歌</button><button data-p="list"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h9"/></svg><em id="nl"></em></i>已點</button><button data-p="ctl"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v5M5 13v7M12 4v9M12 17v3M19 4v3M19 11v9M2.5 11h5M9.5 15h5M16.5 9h5"/></svg></i>遙控</button></nav>
+<nav><button data-p="find" class="on"><i><svg class="i" aria-hidden="true"><use href="#i-note"/></svg></i>點歌</button><button data-p="list"><i><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><em id="nl"></em></i>已點</button><button data-p="ctl"><i><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg></i>遙控</button></nav>
 <div id="toast" role="alert"></div>
 <dialog id="nd"><form method="dialog"><h2 id="nt"></h2><p id="np"></p><input id="nn" maxlength="12" aria-labelledby="nt" autocomplete="off"><button class="act pri" value="ok" id="nk"></button></form></dialog>
-<dialog id="fd"><h2>收藏到哪裡？</h2><p id="fs"></p><div id="fl"></div><button class="act sec" id="fn">＋ 新分類</button><button class="act pri" id="fx" style="margin-top:.6rem">完成</button></dialog>
+<dialog id="fd"><h2>收藏到哪裡？</h2><p id="fs"></p><div id="fl"></div><button class="act sec" id="fn"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>新分類</button><button class="act pri" id="fx" style="margin-top:.6rem">完成</button></dialog>
 <dialog id="vd"><h2 id="vt"></h2><p id="vp"></p><button class="act pri" id="v1"></button><button class="act pri" id="v2"></button><button class="act sec" id="v3"></button></dialog>
 <input type="file" id="ff" accept=".json,application/json" hidden>
 <script type="text/plain" id="songs">00101	0m	上臺開場樂-１[15秒]
@@ -71719,6 +71778,10 @@ const LOCAL=/*LOCAL*/false;
 const T2S="㑮𫝈㑯㑔㑳㑇㑶㐹㒓𠉂㓄𪠟㓨刾㔋𪟎㖮𪠵㗲𠵾㗿𪡛㘉𠰱㘓𪢌㘔𫬐㘚㘎㛝𫝦㜄㚯㜏㛣㜐𫝧㜗𡞋㜢𡞱㜷𡝠㞞𪨊㟺𪩇㠏㟆㠣𫵷㢗𪪑㢝𢋈㥮㤘㦎𢛯㦛𢗓㦞𪫷㨻𪮃㩋𪮋㩜㨫㩳㧐㩵擜㪎𪯋㯤𣘐㰙𣗙㵗𣳆㵾𪷍㶆𫞛㷍𤆢㷿𤈷㸇𤎺㹽𫞣㺏𤠋㺜𪺻㻶𪼋㿖𪽮㿗𤻊㿧𤽯䀉𥁢䀹𥅴䁪𥇢䁻䀥䂎𥎝䃮鿎䅐𫀨䅳𫀬䆉𫁂䉑𫁲䉙𥬀䉬𫂈䉲𥮜䉶𫁷䊭𥺅䊷䌶䊺𫄚䋃𫄜䋔𫄞䋙䌺䋚䌻䋦𫄩䋹䌿䋻䌾䋼𫄮䋿𦈓䌈𦈖䌋𦈘䌖𦈜䌝𦈟䌟𦈞䌥𦈠䌰𦈙䍤𫅅䍦䍠䍽𦍠䎙𫅭䎱䎬䓣𬜯䕤𫟕䕳𦰴䖅𫟑䗅𫊪䗿𧉞䙔𫋲䙡䙌䙱𧜭䚩𫌯䛄𫍠䛳𫍫䜀䜧䜖𫟢䝭𫎧䝻𧹕䝼䞍䞈𧹑䞋𫎪䞓𫎭䟃𫎺䟆𫎳䟐𫎱䠆𫏃䠱𨅛䡐𫟤䡩𫟥䡵𫟦䢨𨑹䤤𫟺䥄𫠀䥇䦂䥑鿏䥕𬭯䥗𫔋䥩𨱖䥯𫔆䥱䥾䦘𨸄䦛䦶䦟䦷䦯𫔵䦳𨷿䧢𨸟䪊𫖅䪏𩏼䪗𩐀䪘𩏿䪴𫖫䪾𫖬䫀𫖱䫂𫖰䫟𫖲䫴𩖗䫶𫖺䫻𫗇䫾𫠈䬓𫗊䬘𩙮䬝𩙯䬞𩙧䬧𫗟䭀𩠇䭃𩠈䭑𫗱䭔𫗰䭿𩧭䮄𫠊䮝𩧰䮞𩨁䮠𩧿䮫𩨇䮰𫘮䮳𩨏䮾𩧪䯀䯅䯤𩩈䰾鲃䱀𫚐䱁𫚏䱙𩾈䱧𫚠䱬𩾊䱰𩾋䱷䲣䱸𫠑䱽䲝䲁鳚䲅𫚜䲖𩾂䲘鳤䲰𪉂䳜𫛬䳢𫛰䳤𫛮䳧𫛺䳫𫛼䴉鹮䴋𫜅䴬𪎈䴱𫜒䴴𪎋䴽𫜔䵳𪑅䵴𫜙䶕𫜨䶲𫜳丟丢並并乾干亂乱亙亘亞亚佇伫佈布佔占併并來来侖仑侶侣侷局俁俣係系俓𠇹俔伣俠侠俥伡俬私倀伥倆俩倈俫倉仓個个們们倖幸倫伦倲㑈偉伟偑㐽側侧偵侦偽伪傌㐷傑杰傖伧傘伞備备傢家傭佣傯偬傳传傴伛債债傷伤傾倾僂偻僅仅僉佥僑侨僕仆僞伪僤𫢸僥侥僨偾僱雇價价儀仪儁俊儂侬億亿儈侩儉俭儎傤儐傧儔俦儕侪儘尽償偿儣𠆲優优儭𠋆儲储儷俪儸㑩儺傩儻傥儼俨兇凶兌兑兒儿兗兖內内兩两冊册冑胄冪幂凈净凍冻凙𪞝凜凛凱凯別别刪删剄刭則则剋克剎刹剗刬剛刚剝剥剮剐剴剀創创剷铲剾𠛅劃划劇剧劉刘劊刽劌刿劍剑劏㓥劑剂劚㔉勁劲勑𠡠動动務务勛勋勝胜勞劳勢势勣𪟝勩勚勱劢勳勋勵励勸劝勻匀匭匦匯汇匱匮區区協协卹恤卻却卽即厙厍厠厕厤历厭厌厲厉厴厣參参叄叁叢丛吒咤吳吴吶呐呂吕咼呙員员哯𠯟唄呗唓𪠳唸念問问啓启啞哑啟启啢唡喎㖞喚唤喪丧喫吃喬乔單单喲哟嗆呛嗇啬嗊唝嗎吗嗚呜嗩唢嗰𠮶嗶哔嗹𪡏嘆叹嘍喽嘓啯嘔呕嘖啧嘗尝嘜唛嘩哗嘪𪡃嘮唠嘯啸嘰叽嘳𪡞嘵哓嘸呒嘺𪡀嘽啴噁恶噅𠯠噓嘘噚㖊噝咝噞𪡋噠哒噥哝噦哕噯嗳噲哙噴喷噸吨噹当嚀咛嚇吓嚌哜嚐尝嚕噜嚙啮嚛𪠸嚥咽嚦呖嚧𠰷嚨咙嚮向嚲亸嚳喾嚴严嚶嘤嚽𪢕囀啭囁嗫囂嚣囃𠱞囅冁囈呓囉啰囌苏囑嘱囒𪢠囪囱圇囵國国圍围園园圓圆圖图團团圞𪢮垻坝埡垭埨𫭢埬𪣆埰采執执堅坚堊垩堖垴堚𪣒堝埚堯尧報报場场塊块塋茔塏垲塒埘塗涂塚冢塢坞塤埙塵尘塸𫭟塹堑塿𪣻墊垫墜坠墠𫮃墮堕墰坛墲𪢸墳坟墶垯墻墙墾垦壇坛壈𡒄壋垱壎埙壓压壗𡋤壘垒壙圹壚垆壜坛壞坏壟垄壠垅壢坜壣𪤚壩坝壪塆壯壮壺壶壼壸壽寿夠够夢梦夥伙夾夹奐奂奧奥奩奁奪夺奬奖奮奋奼姹妝妆姍姗姦奸娙𫰛娛娱婁娄婡𫝫婦妇婭娅媈𫝨媧娲媯妫媰㛀媼媪媽妈嫋袅嫗妪嫵妩嫺娴嫻娴嫿婳嬀妫嬃媭嬇𫝬嬈娆嬋婵嬌娇嬙嫱嬡嫒嬣𪥰嬤嬷嬦𫝩嬪嫔嬰婴嬸婶嬻𪥿孃娘孄𫝮孆𫝭孇𪥫孋㛤孌娈孎𡠟孫孙學学孻𡥧孾𪧀孿孪宮宫寀采寠𪧘寢寝實实寧宁審审寫写寬宽寵宠寶宝將将專专尋寻對对導导尷尴屆届屍尸屓屃屜屉屢屡層层屨屦屩𪨗屬属岡冈峯峰峴岘島岛峽峡崍崃崑昆崗岗崙仑崢峥崬岽嵐岚嵗岁嵼𡶴嵽𫶇嵾㟥嶁嵝嶄崭嶇岖嶈𡺃嶔嵚嶗崂嶘𡺄嶠峤嶢峣嶧峄嶨峃嶮崄嶸嵘嶹𫝵嶺岭嶼屿嶽岳巊𪩎巋岿巒峦巔巅巖岩巗𪨷巘𪩘巰巯巹卺帥帅師师帳帐帶带幀帧幃帏幓㡎幗帼幘帻幝𪩷幟帜幣币幩𪩸幫帮幬帱幹干幾几庫库廁厕廂厢廄厩廈厦廎庼廕荫廚厨廝厮廞𫷷廟庙廠厂廡庑廢废廣广廧𪪞廩廪廬庐廳厅弒弑弔吊弳弪張张強强彃𪪼彄𫸩彆别彈弹彌弥彎弯彔录彙汇彠彟彥彦彫雕彲彨彿佛後后徑径從从徠徕復复徵征徹彻徿𪫌恆恒恥耻悅悦悞悮悵怅悶闷悽凄惡恶惱恼惲恽惻恻愛爱愜惬愨悫愴怆愷恺愻𢙏愾忾慄栗態态慍愠慘惨慚惭慟恸慣惯慤悫慪怄慫怂慮虑慳悭慶庆慺㥪慼戚慾欲憂忧憊惫憐怜憑凭憒愦憖慭憚惮憢𢙒憤愤憫悯憮怃憲宪憶忆憸𪫺憹𢙐懀𢙓懇恳應应懌怿懍懔懎𢠁懞蒙懟怼懣懑懤㤽懨恹懲惩懶懒懷怀懸悬懺忏懼惧懾慑戀恋戇戆戔戋戧戗戩戬戰战戱戯戲戏戶户拋抛挩捝挱挲挾挟捨舍捫扪捱挨捲卷掃扫掄抡掆㧏掗挜掙挣掚𪭵掛挂採采揀拣揚扬換换揮挥揯搄損损搖摇搗捣搵揾搶抢摋𢫬摐𪭢摑掴摜掼摟搂摯挚摳抠摶抟摺折摻掺撈捞撊𪭾撏挦撐撑撓挠撝㧑撟挢撣掸撥拨撧𪮖撫抚撲扑撳揿撻挞撾挝撿捡擁拥擄掳擇择擊击擋挡擓㧟擔担據据擟𪭧擠挤擣捣擫𢬍擬拟擯摈擰拧擱搁擲掷擴扩擷撷擺摆擻擞擼撸擽㧰擾扰攄摅攆撵攋𪮶攏拢攔拦攖撄攙搀攛撺攜携攝摄攢攒攣挛攤摊攪搅攬揽敎教敓敚敗败敘叙敵敌數数斂敛斃毙斅𢽾斆敩斕斓斬斩斷断斸𣃁於于旂旗旣既昇升時时晉晋晛𬀪晝昼暈晕暉晖暐𬀩暘旸暢畅暫暂曄晔曆历曇昙曉晓曊𪰶曏向曖暧曠旷曥𣆐曨昽曬晒書书會会朥𦛨朧胧朮术東东枴拐柵栅柺拐査查桱𣐕桿杆梔栀梖𪱷梘枧梜𬂩條条梟枭梲棁棄弃棊棋棖枨棗枣棟栋棡㭎棧栈棲栖棶梾椏桠椲㭏楇𣒌楊杨楓枫楨桢業业極极榘矩榦干榪杩榮荣榲榅榿桤構构槍枪槓杠槤梿槧椠槨椁槫𣏢槮椮槳桨槶椢槼椝樁桩樂乐樅枞樑梁樓楼標标樞枢樠𣗊樢㭤樣样樤𣔌樧榝樫㭴樳桪樸朴樹树樺桦樿椫橈桡橋桥機机橢椭橫横橯𣓿檁檩檉柽檔档檜桧檟槚檢检檣樯檭𣘴檮梼檯台檳槟檵𪲛檸柠檻槛櫃柜櫅𪲎櫍𬃊櫓橹櫚榈櫛栉櫝椟櫞橼櫟栎櫠𪲮櫥橱櫧槠櫨栌櫪枥櫫橥櫬榇櫱蘖櫳栊櫸榉櫻樱欄栏欅榉欇𪳍權权欍𣐤欏椤欐𪲔欑𪴙欒栾欓𣗋欖榄欘𣚚欞棂欽钦歎叹歐欧歟欤歡欢歲岁歷历歸归歿殁殘残殞殒殢𣨼殤殇殨㱮殫殚殭僵殮殓殯殡殰㱩殲歼殺杀殻壳殼壳毀毁毆殴毊𪵑毿毵氂牦氈毡氌氇氣气氫氢氬氩氭𣱝氳氲氾泛汎泛汙污決决沒没沖冲況况泝溯洩泄洶汹浹浃浿𬇙涇泾涗涚涼凉淒凄淚泪淥渌淨净淩凌淪沦淵渊淶涞淺浅渙涣減减渢沨渦涡測测渾浑湊凑湋𣲗湞浈湧涌湯汤溈沩準准溝沟溡𪶄溫温溮浉溳涢溼湿滄沧滅灭滌涤滎荥滙汇滬沪滯滞滲渗滷卤滸浒滻浐滾滚滿满漁渔漊溇漍𬇹漚沤漢汉漣涟漬渍漲涨漵溆漸渐漿浆潁颍潑泼潔洁潕𣲘潙沩潚㴋潛潜潣𫞗潤润潯浔潰溃潷滗潿涠澀涩澅𣶩澆浇澇涝澐沄澗涧澠渑澤泽澦滪澩泶澫𬇕澬𫞚澮浍澱淀澾㳠濁浊濃浓濄㳡濆𣸣濕湿濘泞濚溁濛蒙濜浕濟济濤涛濧㳔濫滥濰潍濱滨濺溅濼泺濾滤濿𪵱瀂澛瀃𣽷瀅滢瀆渎瀇㲿瀉泻瀋沈瀏浏瀕濒瀘泸瀝沥瀟潇瀠潆瀦潴瀧泷瀨濑瀰弥瀲潋瀾澜灃沣灄滠灍𫞝灑洒灒𪷽灕漓灘滩灙𣺼灝灏灡㳕灣湾灤滦灧滟灩滟災灾為为烏乌烴烃無无煇𪸩煉炼煒炜煙烟煢茕煥焕煩烦煬炀煱㶽熂𪸕熅煴熉𤈶熌𤇄熒荧熓𤆡熗炝熚𤇹熡𤋏熰𬉼熱热熲颎熾炽燀𬊤燁烨燈灯燉炖燒烧燖𬊈燙烫燜焖營营燦灿燬毁燭烛燴烩燶㶶燻熏燼烬燾焘爃𫞡爄𤇃爇𦶟爍烁爐炉爖𤇭爛烂爥𪹳爧𫞠爭争爲为爺爷爾尔牀床牆墙牘牍牽牵犖荦犛牦犞𪺭犢犊犧牺狀状狹狭狽狈猌𪺽猙狰猶犹猻狲獁犸獃呆獄狱獅狮獊𪺷獎奖獨独獩𤞃獪狯獫猃獮狝獰狞獱㺍獲获獵猎獷犷獸兽獺獭獻献獼猕玀猡玁𤞤珼𫞥現现琱雕琺珐琿珲瑋玮瑒玚瑣琐瑤瑶瑩莹瑪玛瑲玱瑻𪻲瑽𪻐璉琏璊𫞩璕𬍤璗𬍡璝𪻺璡琎璣玑璦瑷璫珰璯㻅環环璵玙璸瑸璼𫞨璽玺璾𫞦璿璇瓄𪻨瓅𬍛瓊琼瓏珑瓔璎瓕𤦀瓚瓒瓛𤩽甌瓯甕瓮產产産产甦苏甯宁畝亩畢毕畫画異异畵画當当畼𪽈疇畴疊叠痙痉痠酸痮𪽪痾疴瘂痖瘋疯瘍疡瘓痪瘞瘗瘡疮瘧疟瘮瘆瘱𪽷瘲疭瘺瘘瘻瘘療疗癆痨癇痫癉瘅癐𤶊癒愈癘疠癟瘪癡痴癢痒癤疖癥症癧疬癩癞癬癣癭瘿癮瘾癰痈癱瘫癲癫發发皁皂皚皑皟𤾀皰疱皸皲皺皱盃杯盜盗盞盏盡尽監监盤盘盧卢盨𪾔盪荡眝𪾣眞真眥眦眾众睍𪾢睏困睜睁睞睐瞘眍瞜䁖瞞瞒瞤𥆧瞶瞆瞼睑矇蒙矉𪾸矑𪾦矓眬矚瞩矯矫硃朱硜硁硤硖硨砗硯砚碕埼碙𥐻碩硕碭砀碸砜確确碼码碽䂵磑硙磚砖磠硵磣碜磧碛磯矶磽硗磾䃅礄硚礆硷礎础礐𬒈礒𥐟礙碍礦矿礪砺礫砾礬矾礮𪿫礱砻祕秘祿禄禍祸禎祯禕祎禡祃禦御禪禅禮礼禰祢禱祷禿秃秈籼稅税稈秆稏䅉稜棱稟禀種种稱称穀谷穇䅟穌稣積积穎颖穠秾穡穑穢秽穩稳穫获穭穞窩窝窪洼窮穷窯窑窵窎窶窭窺窥竄窜竅窍竇窦竈灶竊窃竚𥩟竪竖竱𫁟競竞筆笔筍笋筧笕筴䇲箇个箋笺箏筝節节範范築筑篋箧篔筼篘𥬠篠筿篢𬕂篤笃篩筛篳筚篸𥮾簀箦簂𫂆簍篓簑蓑簞箪簡简簢𫂃簣篑簫箫簹筜簽签簾帘籃篮籅𥫣籋𥬞籌筹籔䉤籙箓籛篯籜箨籟籁籠笼籤签籩笾籪簖籬篱籮箩籲吁粵粤糉粽糝糁糞粪糧粮糰团糲粝糴籴糶粜糹纟糺𫄙糾纠紀纪紂纣紃𬘓約约紅红紆纡紇纥紈纨紉纫紋纹納纳紐纽紓纾純纯紕纰紖纼紗纱紘纮紙纸級级紛纷紜纭紝纴紞𬘘紟𫄛紡纺紬䌷紮扎細细紱绂紲绁紳绅紵纻紹绍紺绀紼绋紿绐絀绌絁𫄟終终絃弦組组絅䌹絆绊絍𫟃絎绗結结絕绝絙𫄠絛绦絝绔絞绞絡络絢绚絥𫄢給给絧𫄡絨绒絪𬘡絰绖統统絲丝絳绛絶绝絹绢絺𫄨綀𦈌綁绑綃绡綄𬘫綆绠綇𦈋綈绨綉绣綋𫟄綌绤綎𬘩綏绥綐䌼綑捆經经綖𫄧綜综綝𬘭綞缍綟𫄫綠绿綡𫟅綢绸綣绻綧𬘯綪𬘬綫线綬绶維维綯绹綰绾綱纲網网綳绷綴缀綵彩綸纶綹绺綺绮綻绽綽绰綾绫綿绵緄绲緇缁緊紧緋绯緍𦈏緑绿緒绪緓绬緔绱緗缃緘缄緙缂線线緝缉緞缎緟𫟆締缔緡缗緣缘緤𫄬緦缌編编緩缓緬缅緮𫄭緯纬緰𦈕緱缑緲缈練练緶缏緷𦈉緸𦈑緹缇緻致緼缊縈萦縉缙縊缢縋缒縍𫄰縎𦈔縐绉縑缣縕缊縗缞縛缚縝缜縞缟縟缛縣县縧绦縫缝縬𦈚縭缡縮缩縯𬙂縰𫄳縱纵縲缧縳䌸縴纤縵缦縶絷縷缕縸𫄲縹缥縺𦈐總总績绩繂𫄴繃绷繅缫繆缪繈𫄶繏𦈝繐𰬸繒缯繓𦈛織织繕缮繚缭繞绕繟𦈎繡绣繢缋繨𫄤繩绳繪绘繫系繬𫄱繭茧繮缰繯缳繰缲繳缴繶𫄷繷𫄣繸䍁繹绎繻𦈡繼继繽缤繾缱繿䍀纁𫄸纆𬙊纇颣纈缬纊纩續续纍累纏缠纓缨纔才纕𬙋纖纤纗𫄹纘缵纚𫄥纜缆缽钵罃䓨罈坛罌罂罎坛罰罚罵骂罷罢羅罗羆罴羈羁羋芈羣群羥羟羨羡義义羵𫅗羶膻習习翫玩翬翚翹翘翽翙耬耧耮耢聖圣聞闻聯联聰聪聲声聳耸聵聩聶聂職职聹聍聻𫆏聽听聾聋肅肃脅胁脈脉脛胫脣唇脥𣍰脩修脫脱脹胀腎肾腖胨腡脶腦脑腪𣍯腫肿腳脚腸肠膃腽膕腘膚肤膞䏝膠胶膢𦝼膩腻膹𪱥膽胆膾脍膿脓臉脸臍脐臏膑臗𣎑臘腊臚胪臟脏臠脔臢臜臥卧臨临臺台與与興兴舉举舊旧舘馆艙舱艣𫇛艤舣艦舰艫舻艱艰艷艳芻刍苧苎茲兹荊荆莊庄莖茎莢荚莧苋菕𰰨華华菴庵菸烟萇苌萊莱萬万萴荝萵莴葉叶葒荭葝𫈎葤荮葦苇葯药葷荤蒍𫇭蒐搜蒓莼蒔莳蒕蒀蒞莅蒭𫇴蒼苍蓀荪蓆席蓋盖蓧𦰏蓮莲蓯苁蓴莼蓽荜蔄𬜬蔔卜蔘参蔞蒌蔣蒋蔥葱蔦茑蔭荫蔯𫈟蔿𫇭蕁荨蕆蒇蕎荞蕒荬蕓芸蕕莸蕘荛蕝𫈵蕢蒉蕩荡蕪芜蕭萧蕳𫈉蕷蓣蕽𫇽薀蕰薆𫉁薈荟薊蓟薌芗薑姜薔蔷薘荙薟莶薦荐薩萨薳䓕薴苧薵䓓薹苔薺荠藍蓝藎荩藝艺藥药藪薮藭䓖藴蕴藶苈藷𫉄藹蔼藺蔺蘀萚蘄蕲蘆芦蘇苏蘊蕴蘋苹蘚藓蘞蔹蘟𦻕蘢茏蘭兰蘺蓠蘿萝虆蔂虉𬟁處处虛虚虜虏號号虧亏虯虬蛺蛱蛻蜕蜆蚬蝀𬟽蝕蚀蝟猬蝦虾蝨虱蝸蜗螄蛳螞蚂螢萤螮䗖螻蝼螿螀蟂𫋇蟄蛰蟈蝈蟎螨蟘𫋌蟜𫊸蟣虮蟬蝉蟯蛲蟲虫蟳𫊻蟶蛏蟻蚁蠀𧏗蠁蚃蠅蝇蠆虿蠍蝎蠐蛴蠑蝾蠔蚝蠙𧏖蠟蜡蠣蛎蠦𫊮蠨蟏蠱蛊蠶蚕蠻蛮蠾𧑏衆众衊蔑術术衕同衚胡衛卫衝冲袞衮裊袅裏里補补裝装裡里製制複复褌裈褘袆褲裤褳裢褸褛褻亵襀𫌀襇裥襉裥襏袯襓𫋹襖袄襗𫋷襘𫋻襝裣襠裆襤褴襪袜襬摆襯衬襰𧝝襲袭襴襕襵𫌇覈核見见覎觃規规覓觅視视覘觇覛𫌪覡觋覥觍覦觎親亲覬觊覯觏覲觐覷觑覹𫌭覺觉覼𫌨覽览覿觌觀观觴觞觶觯觸触訁讠訂订訃讣計计訊讯訌讧討讨訏𬣙訐讦訑𫍙訒讱訓训訕讪訖讫託托記记訛讹訜𫍛訝讶訞𫍚訟讼訢䜣訣诀訥讷訨𫟞訩讻訪访設设許许訴诉訶诃診诊註注証证詀𧮪詁诂詆诋詊𫟟詎讵詐诈詑𫍡詒诒詓𫍜詔诏評评詖诐詗诇詘诎詛诅詝𬣞詞词詠咏詡诩詢询詣诣試试詩诗詪𬣳詫诧詬诟詭诡詮诠詰诘話话該该詳详詵诜詷𫍣詼诙詿诖誂𫍥誄诔誅诛誆诓誇夸誋𫍪誌志認认誑诳誒诶誕诞誘诱誚诮語语誠诚誡诫誣诬誤误誥诰誦诵誨诲說说誫𫍨説说誰谁課课誳𫍮誴𫟡誶谇誷𫍬誹诽誺𫍧誼谊誾訚調调諂谄諄谆談谈諉诿請请諍诤諏诹諑诼諒谅諓𬣡論论諗谂諛谀諜谍諝谞諞谝諟𬤊諡谥諢诨諣𫍩諤谔諥𫍳諦谛諧谐諫谏諭谕諮咨諯𫍱諰𫍰諱讳諲𬤇諳谙諴𫍯諶谌諷讽諸诸諺谚諼谖諾诺謀谋謁谒謂谓謄誊謅诌謆𫍸謉𫍷謊谎謎谜謏𫍲謐谧謔谑謖谡謗谤謙谦謚谥講讲謝谢謠谣謡谣謨谟謫谪謬谬謭谫謯𫍹謱𫍴謳讴謸𫍵謹谨謾谩譁哗譂𫟠譅𰶎譆𫍻證证譊𫍢譎谲譏讥譑𫍤譓𬤝譖谮識识譙谯譚谭譜谱譞𫍽譟噪譨𫍦譫谵譭毁譯译議议譴谴護护譸诪譽誉譾谫讀读讅谉變变讋詟讌䜩讎雠讒谗讓让讕谰讖谶讚赞讜谠讞谳豈岂豎竖豐丰豔艳豬猪豵𫎆豶豮貓猫貗𫎌貙䝙貝贝貞贞貟贠負负財财貢贡貧贫貨货販贩貪贪貫贯責责貯贮貰贳貲赀貳贰貴贵貶贬買买貸贷貺贶費费貼贴貽贻貿贸賀贺賁贲賂赂賃赁賄贿賅赅資资賈贾賊贼賑赈賒赊賓宾賕赇賙赒賚赉賜赐賝𫎩賞赏賟𧹖賠赔賡赓賢贤賣卖賤贱賦赋賧赕質质賫赍賬账賭赌賰䞐賴赖賵赗賺赚賻赙購购賽赛賾赜贃𧹗贄贽贅赘贇赟贈赠贉𫎫贊赞贋赝贍赡贏赢贐赆贑𫎬贓赃贔赑贖赎贗赝贚𫎦贛赣贜赃赬赪趕赶趙赵趨趋趲趱跡迹踐践踰逾踴踊蹌跄蹔𫏐蹕跸蹟迹蹠跖蹣蹒蹤踪蹳𫏆蹺跷蹻𫏋躂跶躉趸躊踌躋跻躍跃躎䟢躑踯躒跞躓踬躕蹰躘𨀁躚跹躝𨅬躡蹑躥蹿躦躜躪躏軀躯軉𨉗車车軋轧軌轨軍军軏𫐄軑轪軒轩軔轫軕𫐅軗𨐅軛轭軜𫐇軝𬨂軟软軤轷軨𫐉軫轸軬𫐊軲轱軷𫐈軸轴軹轵軺轺軻轲軼轶軾轼軿𫐌較较輄𨐈輅辂輇辁輈辀載载輊轾輋𪨶輒辄輓挽輔辅輕轻輖𫐏輗𫐐輛辆輜辎輝辉輞辋輟辍輢𫐎輥辊輦辇輨𫐑輩辈輪轮輬辌輮𫐓輯辑輳辏輶𬨎輷𫐒輸输輻辐輼辒輾辗輿舆轀辒轂毂轄辖轅辕轆辘轇𫐖轉转轊𫐕轍辙轎轿轐𫐗轔辚轗𫐘轟轰轠𫐙轡辔轢轹轣𫐆轤轳辦办辭辞辮辫辯辩農农迴回逕迳這这連连週周進进遊游運运過过達达違违遙遥遜逊遞递遠远遡溯適适遱𫐷遲迟遷迁選选遺遗遼辽邁迈還还邇迩邊边邏逻邐逦郟郏郵邮鄆郓鄉乡鄒邹鄔邬鄖郧鄟𫑘鄧邓鄩𬩽鄭郑鄰邻鄲郸鄳𫑡鄴邺鄶郐鄺邝酇酂酈郦醃腌醖酝醜丑醞酝醟蒏醣糖醫医醬酱醱酦醲𬪩醶𫑷釀酿釁衅釃酾釅酽釋释釐厘釒钅釓钆釔钇釕钌釗钊釘钉釙钋釚𫟲針针釟𫓥釣钓釤钐釦扣釧钏釨𫓦釩钒釲𫟳釳𨰿釴𬬩釵钗釷钍釹钕釺钎釾䥺釿𬬱鈀钯鈁钫鈃钘鈄钭鈅钥鈆𫓪鈇𫓧鈈钚鈉钠鈋𨱂鈍钝鈎钩鈐钤鈑钣鈒钑鈔钞鈕钮鈖𫟴鈗𫟵鈛𫓨鈞钧鈠𨱁鈡钟鈣钙鈥钬鈦钛鈧钪鈮铌鈯𨱄鈰铈鈲𨱃鈳钶鈴铃鈷钴鈸钹鈹铍鈺钰鈽钸鈾铀鈿钿鉀钾鉁𨱅鉅巨鉆钻鉈铊鉉铉鉊𬬿鉋铇鉍铋鉑铂鉔𫓬鉕钷鉗钳鉚铆鉛铅鉝𫟷鉞钺鉠𫓭鉢钵鉤钩鉥𬬸鉦钲鉧𬭁鉬钼鉭钽鉮𬬹鉳锫鉶铏鉷𫟹鉸铰鉺铒鉻铬鉽𫟸鉾𫓴鉿铪銀银銁𫓲銂𫟻銃铳銅铜銈𫓯銊𫓰銍铚銏𫟶銑铣銓铨銖铢銘铭銚铫銛铦銜衔銠铑銣铷銥铱銦铟銨铵銩铥銪铕銫铯銬铐銱铞銳锐銶𨱇銷销銹锈銻锑銼锉鋁铝鋂𰾄鋃锒鋅锌鋇钡鋉𨱈鋌铤鋏铗鋐𬭎鋒锋鋗𫓶鋙铻鋝锊鋟锓鋠𫓵鋣铘鋤锄鋥锃鋦锔鋨锇鋩铓鋪铺鋭锐鋮铖鋯锆鋰锂鋱铽鋶锍鋸锯鋹𬬮鋼钢錀𬬭錁锞錂𨱋錄录錆锖錇锫錈锩錏铔錐锥錒锕錕锟錘锤錙锱錚铮錛锛錜𫓻錝𫓽錞𬭚錟锬錠锭錡锜錢钱錤𫓹錥𫓾錦锦錨锚錩锠錫锡錮锢錯错録录錳锰錶表錸铼錼镎錽𫓸鍀锝鍁锨鍃锪鍄𨱉鍅钫鍆钔鍇锴鍈锳鍉𫔂鍊炼鍋锅鍍镀鍒𫔄鍔锷鍘铡鍚钖鍛锻鍠锽鍤锸鍥锲鍩锘鍬锹鍭𬭤鍮𨱎鍰锾鍵键鍶锶鍺锗鍼针鍾钟鎂镁鎄锿鎇镅鎈𫟿鎊镑鎌镰鎍𫔅鎓𬭩鎔镕鎖锁鎘镉鎙𫔈鎚锤鎛镈鎝𨱏鎞𫔇鎡镃鎢钨鎣蓥鎦镏鎧铠鎩铩鎪锼鎬镐鎭镇鎮镇鎯𨱍鎰镒鎲镋鎳镍鎵镓鎶鿔鎷𨰾鎸镌鎿镎鏃镞鏆𨱌鏇旋鏈链鏉𨱒鏌镆鏍镙鏏𬭬鏐镠鏑镝鏗铿鏘锵鏚𬭭鏜镗鏝镘鏞镛鏟铲鏡镜鏢镖鏤镂鏥𫔊鏦𫓩鏨錾鏰镚鏵铧鏷镤鏹镪鏺䥽鏻𬭸鏽锈鏾𫔌鐃铙鐄𨱑鐇𫔍鐈𫓱鐋铴鐍𫔎鐎𨱓鐏𨱔鐐镣鐒铹鐓镦鐔镡鐘钟鐙镫鐝镢鐠镨鐥䦅鐦锎鐧锏鐨镄鐩𬭼鐪𫓺鐫镌鐮镰鐯䦃鐲镯鐳镭鐵铁鐶镮鐸铎鐺铛鐼𫔁鐽𫟼鐿镱鑀𰾭鑄铸鑉𫠁鑊镬鑌镔鑑鉴鑒鉴鑔镲鑕锧鑞镴鑠铄鑣镳鑥镥鑪𬬻鑭镧鑰钥鑱镵鑲镶鑴𫔔鑷镊鑹镩鑼锣鑽钻鑾銮鑿凿钁镢钂镋長长門门閂闩閃闪閆闫閈闬閉闭開开閌闶閍𨸂閎闳閏闰閐𨸃閑闲閒闲間间閔闵閗𫔯閘闸閝𫠂閞𫔰閡阂閣阁閤合閥阀閨闺閩闽閫阃閬阆閭闾閱阅閲阅閵𫔴閶阊閹阉閻阎閼阏閽阍閾阈閿阌闃阒闆板闇暗闈闱闉𬮱闊阔闋阕闌阑闍阇闐阗闑𫔶闒阘闓闿闔阖闕阙闖闯關关闞阚闠阓闡阐闢辟闤阛闥闼陘陉陝陕陞升陣阵陰阴陳陈陸陆陽阳隉陧隊队階阶隑𬮿隕陨際际隤𬯎隨随險险隮𬯀隯陦隱隐隴陇隸隶隻只雋隽雖虽雙双雛雏雜杂雞鸡離离難难雲云電电霑沾霢霡霣𫕥霧雾霼𪵣霽霁靂雳靄霭靆叇靈灵靉叆靚靓靜静靝靔靦腼靧𫖃靨靥鞏巩鞝绱鞦秋鞽鞒鞾𫖇韁缰韃鞑韆千韉鞯韋韦韌韧韍韨韓韩韙韪韚𫠅韛𫖔韜韬韝鞲韞韫韠𫖒韻韵響响頁页頂顶頃顷項项順顺頇顸須须頊顼頌颂頍𫠆頎颀頏颃預预頑顽頒颁頓顿頔𬱖頗颇領领頜颌頠𬱟頡颉頤颐頦颏頫𫖯頭头頮颒頰颊頲颋頴颕頵𫖳頷颔頸颈頹颓頻频頽颓顂𩓋顃𩖖顅𫖶顆颗題题額额顎颚顏颜顒颙顓颛顔颜顗𫖮願愿顙颡顛颠類类顢颟顣𫖹顥颢顧顾顫颤顬颥顯显顰颦顱颅顳颞顴颧風风颭飐颮飑颯飒颰𩙥颱台颳刮颶飓颷𩙪颸飔颺飏颻飖颼飕颾𩙫飀飗飄飘飆飙飈飚飋𫗋飛飞飠饣飢饥飣饤飥饦飦𫗞飩饨飪饪飫饫飭饬飯饭飱飧飲饮飴饴飵𫗢飶𫗣飼饲飽饱飾饰飿饳餃饺餄饸餅饼餈糍餉饷養养餌饵餎饹餏饻餑饽餒馁餓饿餔𫗦餕馂餖饾餗𫗧餘余餚肴餛馄餜馃餞饯餡馅餦𫗠餧𫗪館馆餪𫗬餫𫗥餬糊餭𫗮餱糇餳饧餵喂餶馉餷馇餸𩠌餺馎餼饩餾馏餿馊饁馌饃馍饅馒饈馐饉馑饊馓饋馈饌馔饑饥饒饶饗飨饘𫗴饜餍饞馋饟𫗵饠𫗩饢馕馬马馭驭馮冯馯𫘛馱驮馳驰馴驯馹驲馼𫘜駁驳駃𫘝駉𬳶駊𫘟駎𩧨駐驻駑驽駒驹駓𬳵駔驵駕驾駘骀駙驸駚𩧫駛驶駝驼駞𫘞駟驷駡骂駢骈駤𫘠駧𩧲駩𩧴駪𬳽駫𫘡駭骇駰骃駱骆駶𩧺駸骎駻𫘣駼𬳿駿骏騁骋騂骍騃𫘤騄𫘧騅骓騉𫘥騊𫘦騌骔騍骒騎骑騏骐騑𬴂騔𩨀騖骛騙骗騚𩨊騜𫘩騝𩨃騞𬴃騟𩨈騠𫘨騤骙騧䯄騪𩨄騫骞騭骘騮骝騰腾騱𫘬騴𫘫騵𫘪騶驺騷骚騸骟騻𫘭騼𫠋騾骡驀蓦驁骜驂骖驃骠驄骢驅驱驊骅驋𩧯驌骕驍骁驎𬴊驏骣驓𫘯驕骄驗验驙𫘰驚惊驛驿驟骤驢驴驤骧驥骥驦骦驨𫘱驪骊驫骉骯肮髏髅髒脏體体髕髌髖髋髮发鬆松鬍胡鬖𩭹鬚须鬠𫘽鬢鬓鬥斗鬧闹鬨哄鬩阋鬮阄鬱郁鬹鬶魎魉魘魇魚鱼魛鱽魟𫚉魢鱾魥𩽹魦𫚌魨鲀魯鲁魴鲂魵𫚍魷鱿魺鲄魽𫠐鮀𬶍鮁鲅鮃鲆鮄𫚒鮅𫚑鮆𫚖鮈𬶋鮊鲌鮋鲉鮍鲏鮎鲇鮐鲐鮑鲍鮒鲋鮓鲊鮚鲒鮜鲘鮝鲞鮞鲕鮟𩽾鮠𬶏鮡𬶐鮣䲟鮤𫚓鮦鲖鮪鲔鮫鲛鮭鲑鮮鲜鮯𫚗鮰𫚔鮳鲓鮵𫚛鮶鲪鮸𩾃鮺鲝鮿𫚚鯀鲧鯁鲠鯄𩾁鯆𫚙鯇鲩鯉鲤鯊鲨鯒鲬鯔鲻鯕鲯鯖鲭鯗鲞鯛鲷鯝鲴鯞𫚡鯡鲱鯢鲵鯤鲲鯧鲳鯨鲸鯪鲮鯫鲰鯬𫚞鯰鲶鯱𩾇鯴鲺鯶𩽼鯷鳀鯻𬶟鯽鲫鯾𫚣鯿鳊鰁鳈鰂鲗鰃鳂鰆䲠鰈鲽鰉鳇鰊𬶠鰋𫚢鰌䲡鰍鳅鰏鲾鰐鳄鰑𫚊鰒鳆鰓鳃鰕𫚥鰛鳁鰜鳒鰟鳑鰠鳋鰣鲥鰤𫚕鰥鳏鰦𫚤鰧䲢鰨鳎鰩鳐鰫𫚦鰭鳍鰮鳁鰱鲢鰲鳌鰳鳓鰵鳘鰶𬶭鰷鲦鰹鲣鰺鲹鰻鳗鰼鳛鰽𫚧鰾鳔鱀𬶨鱂鳉鱄𫚋鱅鳙鱆𫠒鱇𩾌鱈鳕鱉鳖鱊𫚪鱒鳟鱔鳝鱖鳜鱗鳞鱘鲟鱚𬶮鱝鲼鱟鲎鱠鲙鱢𫚫鱣鳣鱤鳡鱧鳢鱨鲿鱭鲚鱮𫚈鱯鳠鱲𫚭鱷鳄鱸鲈鱺鲡鳥鸟鳧凫鳩鸠鳬凫鳲鸤鳳凤鳴鸣鳶鸢鳷𫛛鳼𪉃鳽𫛚鳾䴓鴀𫛜鴃𫛞鴅𫛝鴆鸩鴇鸨鴉鸦鴐𫛤鴒鸰鴔𫛡鴕鸵鴗𫁡鴛鸳鴜𪉈鴝鸲鴞鸮鴟鸱鴣鸪鴥𫛣鴦鸯鴨鸭鴮𫛦鴯鸸鴰鸹鴲𪉆鴳𫛩鴴鸻鴷䴕鴻鸿鴽𫛪鴿鸽鵁䴔鵂鸺鵃鸼鵊𫛥鵏𬷕鵐鹀鵑鹃鵒鹆鵓鹁鵚𪉍鵜鹈鵝鹅鵟𫛭鵠鹄鵡鹉鵧𫛨鵩𫛳鵪鹌鵫𫛱鵬鹏鵮鹐鵯鹎鵰雕鵲鹊鵷鹓鵾鹍鶄䴖鶇鸫鶉鹑鶊鹒鶌𫛵鶒𫛶鶓鹋鶖鹙鶗𫛸鶘鹕鶚鹗鶠𬸘鶡鹖鶥鹛鶦𫛷鶩鹜鶪䴗鶬鸧鶭𫛯鶯莺鶰𫛫鶱𬸣鶲鹟鶴鹤鶹鹠鶺鹡鶻鹘鶼鹣鶿鹚鷀鹚鷁鹢鷂鹞鷄鸡鷅𫛽鷉䴘鷊鹝鷐𫜀鷓鹧鷔𪉑鷖鹥鷗鸥鷙鸷鷚鹨鷟𬸦鷣𫜃鷤𫛴鷥鸶鷦鹪鷨𪉊鷩𫜁鷫鹔鷭𬸪鷯鹩鷲鹫鷳鹇鷴鹇鷷𫜄鷸鹬鷹鹰鷺鹭鷽鸴鷿𬸯鸂㶉鸇鹯鸊䴙鸋𫛢鸌鹱鸏鹲鸑𬸚鸕鸬鸗𫛟鸘鹴鸚鹦鸛鹳鸝鹂鸞鸾鹵卤鹹咸鹺鹾鹼碱鹽盐麗丽麥麦麨𪎊麩麸麪面麫面麬𤿲麯曲麲𪎉麳𪎌麴曲麵面麷𫜑麼么麽么黃黄黌黉點点黨党黲黪黴霉黶黡黷黩黽黾黿鼋鼂鼌鼉鼍鼕冬鼴鼹齊齐齋斋齎赍齏齑齒齿齔龀齕龁齗龂齘𬹼齙龅齜龇齟龃齠龆齡龄齣出齦龈齧啮齩𫜪齪龊齬龉齭𫜭齮𬺈齯𫠜齰𫜬齲龋齴𫜮齶腭齷龌齼𬺓齾𫜰龍龙龎厐龐庞龑䶮龓𫜲龔龚龕龛龜龟龭𩨎龯𨱆鿁䜤鿓鿒𠁞𠀾𠌥𠆿𠏢𠉗𠐊𫝋𠗣㓆𠞆𠛆𠠎𠚳𠬙𪠡𠽃𪠺𠿕𪜎𡂡𪢒𡃄𪡺𡃕𠴛𡃤𪢐𡄔𠴢𡄣𠵸𡅏𠲥𡅯𪢖𡑍𫭼𡑭𡋗𡓁𪤄𡓾𡋀𡔖𡍣𡞵㛟𡟫𫝪𡠹㛿𡢃㛠𡮉𡭜𡮣𡭬𡳳𡳃𡸗𪨩𡹬𪨹𡻕岁𡽗𡸃𡾱㟜𡿖𪩛𢍰𪪴𢠼𢙑𢣐𪬚𢣚𢘝𢣭𢘞𢤩𪫡𢤱𢘙𢤿𪬯𢯷𪭝𢶒𪭯𢶫𢫞𢷮𢫊𢹿𢬦𢺳𪮳𣈶暅𣋋𣈣𣍐𫧃𣙎㭣𣜬𪳗𣝕𣘷𣞻𣘓𣠩𣞎𣠲𣑶𣯩𣯣𣯴𣭤𣯶毶𣽏𪶮𣾷㳢𣿉𣶫𤁣𣺽𤄷𪶒𤅶𣷷𤑳𤎻𤑹𪹀𤒎𤊀𤒻𪹹𤓌𪹠𤓎𤎺𤓩𤊰𤘀𪺣𤛮𤙯𤛱𫞢𤜆𪺪𤠮𪺸𤢟𤝢𤢻𢢐𤩂𫞧𤪺㻘𤫩㻏𤬅𪼴𤳷𪽝𤳸𤳄𤷃𪽭𤸫𤶧𤺔𪽴𥊝𥅿𥌃𥅘𥏝𪿊𥕥𥐰𥖅𥐯𥖲𪿞𥗇𪿵𥗽𬒗𥜐𫀓𥜰𫀌𥞵𥞦𥢢䅪𥢶𫞷𥢷𫀮𥨐𥧂𥪂𥩺𥯤𫁳𥴨𫂖𥴼𫁺𥵃𥱔𥵊𥭉𥶽𫁱𥸠𥮋𥻦𫂿𥼽𥹥𥽖𥺇𥾯𫄝𥿊𦈈𦀖𫄦𦂅𦈒𦃄𦈗𦃩𫄯𦅇𫄪𦅈𫄵𦆲𫟇𦒀𫅥𦔖𫅼𦘧𡳒𦟼𫆝𦠅𫞅𦡝𫆫𦢈𣍨𦣎𦟗𦧺𫇘𦪙䑽𦪽𦨩𦱌𫇪𦾟𦶻𧎈𧌥𧒯𫊹𧔥𧒭𧕟𧉐𧜗䘞𧜵䙊𧝞䘛𧞫𫌋𧟀𧝧𧡴𫌫𧢄𫌬𧦝𫍞𧦧𫍟𧩕𫍭𧩙䜥𧩼𫍶𧫝𫍺𧬤𫍼𧭈𫍾𧭹𫍐𧳟𧳕𧵳䞌𧶔𧹓𧶧䞎𧷎𪠀𧸘𫎨𧹈𪥠𧽯𫎸𨂐𫏌𨄣𨀱𨅍𨁴𨆪𫏕𨇁𧿈𨇞𨅫𨇤𫏨𨇰𫏞𨇽𫏑𨈊𨂺𨈌𨄄𨊰䢀𨊸䢁𨊻𨐆𨋢䢂𨌈𫐍𨍰𫐔𨎌𫐋𨎮𨐉𨏠𨐇𨏥𨐊𨞺𫟫𨟊𫟬𨢿𨡙𨣈𨡺𨣞𨟳𨣧𨠨𨤻𨤰𨥛𨱀𨥟𫓫𨦫䦀𨧀𬭊𨧜䦁𨧰𫟽𨧱𨱊𨨏𬭛𨨛𫓼𨨢𫓿𨩰𫟾𨪕𫓮𨫒𨱐𨬖𫔏𨭆𬭶𨭎𬭳𨭖𫔑𨭸𫔐𨮂𨱕𨮳𫔒𨯅䥿𨯟𫔓𨰃𫔉𨰋𫓳𨰥𫔕𨰲𫔃𨲳𫔖𨳑𨸁𨳕𨸀𨴗𨸅𨴹𫔲𨵩𨸆𨵸𨸇𨶀𨸉𨶏𨸊𨶮𨸌𨶲𨸋𨷲𨸎𨼳𫔽𨽏𨸘𩀨𫕚𩅙𫕨𩎖𫖑𩎢𩏾𩏂𫖓𩏠𫖖𩏪𩏽𩏷𫃗𩑔𫖪𩒎𫖭𩓣𩖕𩓥𫖵𩔑𫖷𩔳𫖴𩖰𫠇𩗀𩙦𩗓𫗈𩗴𫗉𩘀𩙩𩘝𩙭𩘹𩙨𩘺𩙬𩙈𩙰𩚛𩟿𩚥𩠀𩚩𫗡𩚵𩠁𩛆𩠂𩛌𫗤𩛡𫗨𩛩𩠃𩜇𩠉𩜦𩠆𩜵𩠊𩝔𩠋𩝽𫗳𩞄𩠎𩞦𩠏𩞯䭪𩟐𩠅𩟗𫗚𩠴𩠠𩡣𩡖𩡺𩧦𩢡𩧬𩢴𩧵𩢸𩧳𩢾𩧮𩣏𩧶𩣑䯃𩣫𩧸𩣵𩧻𩣺𩧼𩤊𩧩𩤙𩨆𩤲𩨉𩤸𩨅𩥄𩨋𩥇𩨍𩥉𩧱𩥑𩨌𩦠𫠌𩧆𩨐𩭙𩬣𩯁𫙂𩯳𩯒𩰀𩬤𩰹𩰰𩳤𩲒𩴵𩴌𩵦𫠏𩵩𩽺𩵹𩽻𩶁𫚎𩶘䲞𩶰𩽿𩶱𩽽𩷰𩾄𩸃𩾅𩸄𫚝𩸡𫚟𩸦𩾆𩻗𫚨𩻬𫚩𩻮𫚘𩼶𫚬𩽇𩾎𩿅𫠖𩿤𫛠𩿪𪉄𪀖𫛧𪀦𪉅𪀾𪉋𪁈𪉉𪁖𪉌𪂆𪉎𪃍𪉐𪃏𪉏𪃒𫛻𪃧𫛹𪄆𪉔𪄕𪉒𪅂𫜂𪆷𫛾𪇳𪉕𪈼𱊜𪉸𫜊𪋿𫧮𪌭𫜓𪍠𫜕𪓰𫜟𪔵𪔭𪘀𪚏𪘯𪚐𪙏𫜯𪟖𠛾𪷓𣶭𫒡𫓷𫜦𫜫妳你著着祢你牠它気气桜樱浜滨酔醉変变蛍萤辺边発发駅驿軽轻楽乐涙泪峡峡恋恋帰归抱抱聴听歩步桟栈渋涩竜龙団团広广国国対对転转伝传仏佛県县覚觉経经続续両两実实応应沢泽悪恶戦战単单図图";
 const $=s=>document.querySelector(s),enc=new TextEncoder,dec=new TextDecoder;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const ic=n=>{const N="http://www.w3.org/2000/svg",v=document.createElementNS(N,"svg"),x=document.createElementNS(N,"use");v.setAttribute("class","i");v.setAttribute("aria-hidden","true");x.setAttribute("href","#i-"+n);v.append(x);return v};
+const swapIc=(b,n)=>b.querySelector("use").setAttribute("href","#i-"+n);
+const btn=(c,i,t)=>{const b=el("button",c);b.append(ic(i),el("span","l",t));return b};
+const lab=b=>b.querySelector(".l")||b;                      // change words without losing the icon
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
 /* songs */
@@ -71750,7 +71813,7 @@ function search(q){
  return r.flat();
 }
 const label=s=>[s.a,s.b].filter(Boolean).join("、");
-const star=b=>{const on=favs.has(b.dataset.no);b.classList.toggle("on",on);b.textContent=on?"★":"☆"};
+const star=b=>{const on=favs.has(b.dataset.no);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);if(!b.firstChild)b.append(ic("star"))};
 function songRow(s,extra){
  const li=el("li"),t=el("div","t"),b=el("b"),sp=el("span","sweep",s.t),m=el("small");
  b.append(sp);tags(b,s);t.append(b,m);
@@ -71758,8 +71821,8 @@ function songRow(s,extra){
  m.append((s.a?"　":"")+s.no);if(extra)m.append(el("span","by","　"+extra));
  const st=el("button","star");st.dataset.no=s.no;st.setAttribute("aria-label","收藏 "+s.t);star(st);st.onclick=()=>favSheet(s);
  const go=(c,w)=>async()=>{if(await order(s,c,w)){sp.classList.remove("go");void sp.offsetWidth;sp.classList.add("go")}};
- const i=el("button","act sec ins","插播");i.onclick=go("insert","已插播");
- const p=el("button","act pri","點歌");p.onclick=go("select","已點");
+ const i=btn("ra ins","top","插播");i.onclick=go("insert","已插播");
+ const p=btn("ra pri","plus","點歌");p.onclick=go("select","已點");
  li.append(st,t,i,p);return li;
 }
 function list(box,a){const ul=el("ul");box.append(ul);let n=0;const more=el("button","act sec","顯示更多");more.style.margin="1rem 0";
@@ -71778,7 +71841,9 @@ const unfilter=()=>{kind="";render()};
 const fname=()=>kind?KN[kind]:"";
 function kindBar(box){const g=el("div","seg kind"+(kind?" f":""));g.setAttribute("role","group");g.setAttribute("aria-label","版本");
  for(const [k,t] of [["","全部"],["v","只看 MTV"],["m","只看 MIDI"]]){const b=el("button",k===kind?"on":"",t);b.onclick=()=>{kind=k;render()};g.append(b)}box.append(g)}
-const tiles=(box,a)=>{for(const [t,v] of a){const b=el("button","",t);b.onclick=()=>go(v);box.append(b)}};
+/* a taste of each language in its own script; the rest get icons */
+const GL={"國語":"ㄅ","台語":"ㄟ","英語":"A","日語":"あ","粵語":"嘅","韓語":"가","客語":"客","原住民":"原","合唱":"duet","歌手":"mic","更多":"more","兒歌":"kid","演奏曲":"keys","伴唱機新歌":"spark"};
+const tiles=(box,a)=>{for(const [t,v] of a){const b=el("button"),g=GL[t]||"note";b.append(g.length<3?el("i","",g):ic(g),el("span","",t));b.onclick=()=>go(v);box.append(b)}};
 const C=n=>({v:"cat",i:CATS.findIndex(c=>c[0]===n)});
 tiles($("#tiles"),[["國語",C("國語")],["台語",C("台語")],["英語",C("英語")],["日語",C("日語")],["粵語",C("粵語")],["合唱",C("合唱")],["歌手",{v:"singer"}],["更多",{v:"more"}]]);
 
@@ -71791,11 +71856,11 @@ function homeCharts(){const b=$("#big");b.replaceChildren();b.hidden=!chartsOn()
  const p=el("button","p"),l=el("span"),o=el("ol");l.append(el("b","","點播排行"),el("span","","國語・台語"));l.firstChild.innerHTML="點播<br>排行";
  for(const [i,x] of ((CH&&CH.s.m)||[]).slice(0,3).entries()){const e=el("li");e.append(el("i","",i+1),el("strong","",x[0]),el("span","",x[1]));o.append(e)}
  p.append(l,o);p.onclick=()=>go({v:"chart",t:0,s:0});
- const n=el("button","y");n.append(el("b","","新歌排行"),el("span","","國台語一起排"));n.onclick=()=>go({v:"chart",t:1,s:0});
- const f=el("button","c");f.append(el("b","","外語排行"),el("span","","英語・粵語・日語"));f.onclick=()=>go({v:"chart",t:2,s:0});b.append(p,n,f)}
+ const n=el("button","y");n.append(el("b","","新歌排行"),el("span","","國台語合排"),ic("spark"));n.onclick=()=>go({v:"chart",t:1,s:0});
+ const f=el("button","c");f.append(el("b","","外語排行"),el("span","","英、粵、日語"),ic("globe"));f.onclick=()=>go({v:"chart",t:2,s:0});b.append(p,n,f)}
 function chartView(box){
  const set=v=>{V=v;history.replaceState(v,"");render()},[,color,subs]=TABS[V.t];box.style.setProperty("--c",color);
- const t=el("div","tabs");TABS.forEach(([n,c],i)=>{const b=el("button","",n);if(i===V.t){b.style.background=c;b.style.color="var(--ink)"}b.setAttribute("aria-pressed",i===V.t);b.onclick=()=>set({v:"chart",t:i,s:0});t.append(b)});box.append(t);
+ const t=el("div","tabs");TABS.forEach(([n,c],i)=>{const b=el("button");b.append(ic(["chart","spark","globe"][i]),el("span","",n));if(i===V.t){b.style.background=c;b.style.color="var(--ink)"}b.setAttribute("aria-pressed",i===V.t);b.onclick=()=>set({v:"chart",t:i,s:0});t.append(b)});box.append(t);
  const u=el("div","subs");if(subs.length>1)subs.forEach(([n],i)=>{const b=el("button",i===V.s?"on":"",n);b.onclick=()=>set({...V,s:i});u.append(b)});
  if(CH)u.append(el("small","","錢櫃統計 "+CH.d.map(x=>x.slice(5).replace(/^0/,"")).join("–")));box.append(u);
  if(!CH){box.append(el("p","msg",state&&state.cb?"正在讀取排行榜…":"排行榜還在準備，手機連上伴唱機後就會出現。"));return}
@@ -71803,10 +71868,10 @@ function chartView(box){
  const ul=el("ul");a.forEach((x,i)=>{const [title,singer,tw,vs]=x,li=el("li"),m=el("div","t"),bt=el("b"),sp=el("span","sweep",title),s=vs[0];bt.append(sp);
   vs.forEach(y=>{if(KN[y.k])bt.append(el("span","tag "+y.k,KN[y.k]))});lang(bt,s);if(s.c)bt.append(el("span","tag net","雲端"));
   m.append(bt,el("small","",singer));const st=el("button","star");st.dataset.no=s.no;st.setAttribute("aria-label","收藏 "+title);star(st);st.onclick=()=>favSheet(s);
-  const p=el("button","act pri","點歌");p.onclick=async()=>{const y=vs.length>1?await version(title,vs):s;if(y&&await order(y,"select","已點")){sp.classList.remove("go");void sp.offsetWidth;sp.classList.add("go")}};
+  const p=btn("ra pri","plus","點歌");p.onclick=async()=>{const y=vs.length>1?await version(title,vs):s;if(y&&await order(y,"select","已點")){sp.classList.remove("go");void sp.offsetWidth;sp.classList.add("go")}};
   li.append(el("div","rk"+(i<3?" top":""),i+1),m,st,p);ul.append(li)});box.append(ul)}
 /* one dialog, up to three buttons */
-function choose(title,desc,labels){return new Promise(f=>{const d=$("#vd");let r=-1;$("#vt").textContent=title;$("#vp").textContent=desc;["#v1","#v2","#v3"].forEach((q,i)=>{const b=$(q);b.hidden=!labels[i];b.style.display=labels[i]?"":"none";b.textContent=labels[i]||"";b.onclick=()=>{r=i;d.close()}});d.onclose=()=>f(r);d.showModal()})}
+function choose(title,desc,labels){return new Promise(f=>{const d=$("#vd");let r=-1;$("#vt").textContent=title;$("#vp").textContent=desc;["#v1","#v2","#v3"].forEach((q,i)=>{const b=$(q);b.hidden=!labels[i];b.style.display=labels[i]?"":"none";b.textContent=labels[i]||"";if(/^M(TV|IDI)/.test(labels[i]))b.prepend(ic(labels[i][1]==="T"?"tv":"keys"));b.onclick=()=>{r=i;d.close()}});d.onclose=()=>f(r);d.showModal()})}
 const version=async(t,vs)=>vs[await choose("要唱哪一版？",t,[...vs.map(y=>y.k==="m"?"MIDI 伴奏":"MTV 畫面"),"取消"])];
 async function order(s,c,w){
  if(s.c&&state&&state.rules&&!host&&!state.rules.cloud){const here=search(s.t.replace(/\(.*/,"")).length>0,r=await choose("這首是雲端歌，要主人開通才能點","「"+s.t+"」"+s.a+"，要先下載才能唱。請主人在「遙控」頁開通雲端歌。",here?["找本地有的版本","","知道了"]:["知道了"]);
@@ -71814,10 +71879,10 @@ async function order(s,c,w){
  return send({c,a:s.no},w+"："+s.t+(s.c?"（要先下載）":""))}
 /* half-typed zhuyin from the phone keyboard is not a search word yet */
 const typed=()=>$("#q").value.replace(/[\u3100-\u312f\u02c7\u02ca\u02cb\u02d9]/g,"");
-const TITLE={singer:"歌手",more:"更多分類",chart:"排行榜",fav:"★ 我的歌單"};
+const TITLE={singer:"歌手",more:"更多分類",chart:"排行榜",fav:"我的歌單"};
 function render(){
  const q=typed(),box=$("#res"),has=!!norm(q),home=!has&&V.v==="home";
- $("#clr").hidden=!$("#q").value;$("#home").hidden=!home;$("#fb").hidden=!home;$("#bar").hidden=home||has;nowBar();box.replaceChildren();$("#fbn").textContent=G?favs.size+" 首　›":"";
+ $("#clr").hidden=!$("#q").value;$("#home").hidden=!home;$("#fb").hidden=!home;$("#bar").hidden=home||has;nowBar();box.replaceChildren();$("#fbn").textContent=G?favs.size+" 首":"";
  if(home)return;
  if(!has){$("#bt").textContent=V.v==="cat"?CATS[V.i][0]:TITLE[V.v];
   if(V.v==="fav"){favView(box);return}
@@ -71841,10 +71906,16 @@ function render(){
 }
 /* songs the app will cut when they start: 1 cancelled, 2 the old place of a moved song */
 const skipped=i=>(state&&state.skip||[])[i]||0;
-function nowBar(){const b=$("#now"),q=state&&state.queue||[],home=V.v==="home"&&!norm(typed());b.hidden=!home||!q.length;if(b.hidden)return;b.replaceChildren();
- const s=n=>byNo.get(n)||{t:"歌號 "+n,a:"",b:""},a=s(q[0]);b.append(el("small","",state.paused?"暫停中":"正在播放"),el("b","",a.t),el("span","",label(a)));
- const x=q.findIndex((_,i)=>i&&!skipped(i));if(x>0){const n=el("small","","下一首："+s(q[x]).t+"　");n.append(el("span","by",(state.who||[])[x]||""));b.append(n)}}
-$("#now").onclick=()=>document.querySelector('nav [data-p=list]').click();
+const eq=()=>{const e=el("span","eq"+(state.paused?"":" go"));for(let i=0;i<4;i++)e.append(el("i"));return e};
+function screen(b,q){b.replaceChildren();const s=n=>byNo.get(n)||{t:"歌號 "+n,a:"",b:""},d=el("div");
+ if(!q.length){d.append(el("small","",state?"現在沒有歌在播":"連線中…"),el("b","","來點一首吧"));b.append(d,ic("go"));return}
+ const a=s(q[0]),t=el("b"),w=(state.who||[])[0],p=el("p","",label(a));t.append(el("span","",a.t));if(w)p.append(el("span","by",(label(a)?"　":"")+w+" 點的"));d.append(el("small","",state.paused?"暫停中":"正在播放"),t,p);
+ const x=q.findIndex((_,i)=>i&&!skipped(i));if(x>0){const n=el("small","nx","下一首："+s(q[x]).t+"　");n.append(el("span","by",(state.who||[])[x]||""));d.append(n)}b.append(d,eq())}
+const tab=p=>document.querySelector("nav [data-p="+p+"]").click();const nowK=[""];
+function nowBar(){const q=state&&state.queue||[],home=V.v==="home"&&!norm(typed()),b=$("#now");b.hidden=!home||!q.length;
+ const k=JSON.stringify([q,state&&[state.who,state.skip,state.paused],q.map(n=>byNo.has(n))]);
+ if(k===nowK[0])return;nowK[0]=k;screen(b,q);screen($("#now2"),q)}      // redrawing would restart the moving bars
+$("#now").onclick=()=>tab("list");$("#now2").onclick=()=>tab(state&&state.queue.length?"list":"find");
 /* cloud songs: searched by the bridge app, not here */
 let pick="",cres={id:null},cask=null,ct;
 const cloudOn=()=>state&&state.cloud&&state.cloud.n>0&&(!!host||!!(state.rules&&state.rules.cloud));
@@ -71878,12 +71949,12 @@ function favView(box){
  if(!G){box.append(el("p","msg",tooOld()?"歌單需要 1.8 版以上的手機 APP，請先更新。":"歌單讀取中…"));return}
  gi=Math.max(0,Math.min(gi,G.length-1));const g=G[gi];
  if(G.length)groupChips(box,gi);
- {const d=el("div","tools"),add=(t,f)=>{const b=el("button","act sec",t);b.onclick=f;d.append(b);return b};
+ {const d=el("div","tools"),add=(t,i,f)=>{const b=btn("act sec",i,t);b.onclick=f;d.append(b);return b};
   if(g){
-   add("改名",async()=>{const v=await ask("分類改名","","改好了",g[0]);if(v&&v!==g[0])fav({op:"name",g:g[0],to:v},"已改名")});
-   arm(add("刪除分類"),"確定刪除分類",()=>fav({op:"drop",g:g[0]},"已刪除分類"))}
-  add("＋ 新分類",newGroup);if(G.length)add("備份",backup);add("還原",()=>$("#ff").click());box.append(d)}
- if(!g){box.append(el("p","msg","還沒有歌單。找到喜歡的歌，按旁邊的 ☆ 就能收藏。"));return}
+   add("改名","pencil",async()=>{const v=await ask("分類改名","","改好了",g[0]);if(v&&v!==g[0])fav({op:"name",g:g[0],to:v},"已改名")});
+   arm(add("刪除分類","trash"),"確定刪除分類",()=>fav({op:"drop",g:g[0]},"已刪除分類"))}
+  add("新分類","plus",newGroup);if(G.length)add("備份","down",backup);add("還原","load",()=>$("#ff").click());box.append(d)}
+ if(!g){box.append(el("p","msg","還沒有歌單。找到喜歡的歌，按旁邊的星星就能收藏。"));return}
  const a=g[1].map(n=>byNo.get(n)||{no:n,t:"歌號 "+n,a:"",b:""});
  box.append(el("h2","",g[0]+" "+a.length+" 首"));
  need(g[1],()=>{if(V.v==="fav"){const y=scrollY;render();scrollTo(0,y)}});
@@ -71893,9 +71964,9 @@ async function newGroup(){const v=await ask("新的分類","例如：台語必�
  if(!await fav({op:"add",g:v,s:""},"已建立「"+v+"」"))return null;G.push([v,[]]);gi=G.length-1;if(V.v==="fav")render();return v}
 let fsong;
 function favList(){const box=$("#fl");box.replaceChildren();
- for(const [n,a] of G){const on=a.includes(fsong.no),b=el("button");b.setAttribute("aria-pressed",on);b.append(el("span","",on?"★":"☆"),el("span","",n));
+ for(const [n,a] of G){const on=a.includes(fsong.no),b=el("button");b.setAttribute("aria-pressed",on);const sp=el("span","fs"+(on?" on":""));sp.append(ic("star"));b.append(sp,el("span","",n));
   b.onclick=async()=>{b.disabled=true;if(await fav({op:on?"del":"add",g:n,s:fsong.no},on?"已從「"+n+"」拿掉":"已收藏到「"+n+"」")){const g=G.find(x=>x[0]===n);if(g)g[1]=on?g[1].filter(x=>x!==fsong.no):[...g[1],fsong.no];favDone()}favList()};box.append(b)}}
-function favDone(){favs=new Set(G.flatMap(g=>g[1]));document.querySelectorAll(".star").forEach(star);$("#fbn").textContent=favs.size+" 首　›"}
+function favDone(){favs=new Set(G.flatMap(g=>g[1]));document.querySelectorAll(".star").forEach(star);$("#fbn").textContent=favs.size+" 首"}
 function favSheet(s){
  if(!G){toast(tooOld()?"收藏需要 1.8 版以上的手機 APP，請先更新":"歌單還沒讀到，請稍等",true);return}
  fsong=s;$("#fs").textContent=s.t+(s.a?"／"+s.a:"")+(s.k?"（"+KN[s.k]+"）":"");if(!G.length)G.push(["我的最愛",[]]);favList();$("#fd").showModal()}
@@ -71919,11 +71990,12 @@ $("#clr").onclick=()=>{setQ("");$("#q").focus()};
 
 /* tabs, toast, two-tap confirm */
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));scrollTo(0,0)});
-let tt;function toast(m,bad){const t=$("#toast");t.textContent=m;t.className=bad?"on bad":"on";clearTimeout(tt);tt=setTimeout(()=>t.className="",2600)}
-function arm(b,txt,fn){let h,old;b.onclick=()=>{if(h){clearTimeout(h);h=0;b.classList.remove("arm");b.textContent=old;fn();return}
- old=b.textContent;b.textContent=txt;b.classList.add("arm");h=setTimeout(()=>{h=0;b.classList.remove("arm");b.textContent=old},3000)}}
+let tt;function toast(m,bad){const t=$("#toast");t.replaceChildren(ic(bad?"alert":"check"),el("span","",m));t.className=bad?"on bad":"on";clearTimeout(tt);tt=setTimeout(()=>t.className="",2600)}
+function arm(b,txt,fn){let h,old;b.onclick=()=>{if(h){clearTimeout(h);h=0;b.classList.remove("arm");lab(b).textContent=old;fn();return}
+ old=lab(b).textContent;lab(b).textContent=txt;b.classList.add("arm");h=setTimeout(()=>{h=0;b.classList.remove("arm");lab(b).textContent=old},3000)}}
 document.querySelectorAll("[data-c]").forEach(b=>{const fn=()=>send({c:b.dataset.c},b.getAttribute("aria-label")||b.textContent);b.dataset.arm?arm(b,b.dataset.arm,fn):b.onclick=fn});
 let state=null,lastQ="",wasCloud=false;
+$("#pp").onclick=()=>{const p=state&&state.paused;send({c:p?"play":"pause"},p?"播放":"暫停")};
 $("#mute").onclick=()=>{const m=state&&state.muted;send({c:m?"unmute":"mute"},m?"取消靜音":"靜音")};
 const can=x=>!!host||!state||!state.rules||state.rules[x];
 function paint(){
@@ -71935,17 +72007,17 @@ function paint(){
  $("#rc").hidden=$("#cl").hidden=!s.cloud;if(s.cloud){const c=s.cloud;$("#ct").textContent=c.p>=0?"更新中 "+c.p+"%":(c.n?c.n.toLocaleString()+" 首（"+new Date(c.t).toLocaleDateString("zh-TW")+"）":"還沒有清單，連上伴唱機後會自動抓")+(c.e?"　"+c.e:"");$("#cu").disabled=c.p>=0}
  if(cloudOn()!==wasCloud){wasCloud=cloudOn();if(norm(typed())){const y=scrollY;render();scrollTo(0,y)}}
  const on=(c,v)=>$(`[data-c=${c}]`).classList.toggle("on",v);
- on("play",s.paused===false);on("pause",s.paused===true);on("yuanchang",s.vocal===true);on("banchang",s.vocal===false);
- $("#mute").classList.toggle("on",!!s.muted);$("#mute").textContent=s.muted?"取消靜音":"靜音";
+ swapIc($("#pp"),s.paused?"play":"pause");lab($("#pp")).textContent=s.paused?"播放":"暫停";on("yuanchang",s.vocal===true);on("banchang",s.vocal===false);
+ $("#mute").classList.toggle("on",!!s.muted);lab($("#mute")).textContent=s.muted?"已靜音":"靜音";
  $("#nl").textContent=s.queue.filter((_,i)=>!skipped(i)).length||"";
  const k=JSON.stringify([s.queue,s.who,s.rules,s.skip,s.paused]);if(k===lastQ)return;lastQ=k;
  need(s.queue,()=>{lastQ="";paint()});
  const ul=$("#ql");ul.replaceChildren();
  if(!s.queue.length){ul.append(el("p","msg","還沒有人點歌，去搜一首吧。"));return}
  let pos=0;s.queue.forEach((no,i)=>{const x=i?skipped(i):0;if(x===2)return;const g=byNo.get(no)||{t:"歌號 "+no,a:"",b:""},li=el("li"),t=el("div","t");const w=(s.who||[])[i],sm=el("small");if(!i){li.className="now";ul.append(el("li","sub",s.paused?"暫停中":"正在播放"))}else if(!ul.querySelector(".sub+.now+.sub"))ul.append(el("li","sub","接下來"));if(w)sm.append(el("span","by",w+"　"));sm.append(label(g));const bt=el("b");bt.append(el("span","",g.t));tags(bt,g);t.append(bt,sm);
-  const own=(s.pub||[])[i]&&s.pub[i]===me.dev.split(".")[0],u=el("button","act sec ins","插隊");u.onclick=()=>send({c:"up",a:i,n:no},"已插隊："+g.t);
-  const d=el("button","act sec","刪除");arm(d,"確定刪除",()=>del(i,no,g.t));
-  if(!i)li.append(el("span","n","♪"),t);else if(x){li.className="off";sm.textContent="已取消，輪到時會自動跳過";const k=el("button","act sec","恢復");k.onclick=()=>send({c:"keep",a:i,n:no},"已恢復："+g.t);li.append(el("span","n","✕"),t);if(own||can("del"))li.append(k)}else{li.append(el("span","n",++pos),t);if(pos>1)li.append(u);if(own||can("del"))li.append(d)}ul.append(li)});
+  const own=(s.pub||[])[i]&&s.pub[i]===me.dev.split(".")[0],u=btn("ra ins","top","插隊");u.onclick=()=>send({c:"up",a:i,n:no},"已插隊："+g.t);
+  const d=btn("ra","trash","刪除");arm(d,"確定刪除",()=>del(i,no,g.t));
+  if(!i)li.append(t,eq());else if(x){li.className="off";sm.textContent="已取消，輪到時會自動跳過";const k=btn("ra","undo","恢復");k.onclick=()=>send({c:"keep",a:i,n:no},"已恢復："+g.t);const z=el("span","n");z.append(ic("x"));li.append(z,t);if(own||can("del"))li.append(k)}else{li.append(el("span","n",++pos),t);if(pos>1)li.append(u);if(own||can("del"))li.append(d)}ul.append(li)});
 }
 /* apps before 2.1 asked the machine to delete, which never answers, so watch its list */
 async function del(i,no,t){if(state.skip){send({c:"del",a:i,n:no},"已取消："+t);return}
@@ -71967,7 +72039,7 @@ $("#sq").onclick=()=>seg(false);$("#sh").onclick=()=>seg(true);
 
 /* who am I */
 const me=store.get("ss700-me",null)||{name:"",dev:""};
-const showMe=()=>$("#me").textContent=(host?"主人　":"")+(me.name||"取個名字");
+const showMe=()=>{const b=$("#me");b.replaceChildren(ic(host?"crown":"user"),el("span","",me.name||"取個名字"));b.setAttribute("aria-label",(host?"主人，":"")+(me.name||"取個名字"))};
 function ask(title,desc,ok,val){return new Promise(f=>{const d=$("#nd");$("#nt").textContent=title;$("#np").textContent=desc;$("#nk").textContent=ok;$("#nn").value=val;d.returnValue="";d.onclose=()=>f(d.returnValue==="ok"?$("#nn").value.replace(/[<>]/g,"").trim():"");d.showModal()})}
 async function askName(){const v=await ask("你是誰？","名字會顯示在你點的歌旁邊。","就用這個名字",me.name);if(v){me.name=v;store.set("ss700-me",me)}showMe()}
 $("#me").onclick=askName;
