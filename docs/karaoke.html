@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612300711">
+<meta name="build" content="202612300936">
 <meta name="api" content="2">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -72004,10 +72004,20 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.query
 let tt;function toast(m,bad){const t=$("#toast");t.replaceChildren(ic(bad?"alert":"check"),el("span","",m));t.className=bad?"on bad":"on";clearTimeout(tt);tt=setTimeout(()=>t.className="",2600)}
 function arm(b,txt,fn){let h,old;b.onclick=()=>{if(h){clearTimeout(h);h=0;b.classList.remove("arm");lab(b).textContent=old;fn();return}
  old=lab(b).textContent;lab(b).textContent=txt;b.classList.add("arm");h=setTimeout(()=>{h=0;b.classList.remove("arm");lab(b).textContent=old},3000)}}
-document.querySelectorAll("[data-c]").forEach(b=>{const fn=()=>send({c:b.dataset.c},b.getAttribute("aria-label")||b.textContent);b.dataset.arm?arm(b,b.dataset.arm,fn):b.onclick=fn});
+/* A press shows at once. The machine's own report takes up to two seconds to come back, so what was pressed is shown
+   meanwhile and the report decides after that. */
+const HOLD=3000,held=new Map();
+const TELLS={yuanchang:["vocal",true],banchang:["vocal",false],mute:["muted",true],unmute:["muted",false],pause:["paused",true],play:["paused",false]};
+function overlay(){for(const [f,h] of held){h.real=state[f];state[f]=h.v}}      // for every report that arrives
+function press(o,m){
+ const [f,v]=o.c==="rules"?["rules",o.a]:TELLS[o.c]||[];if(!f||!state||!live())return send(o,m);
+ const h={v,real:held.has(f)?held.get(f).real:state[f]};held.set(f,h);state[f]=v;
+ const settle=()=>{if(held.get(f)!==h)return;held.delete(f);state[f]=h.real;paint()};
+ paint();setTimeout(settle,HOLD);return send(o,m).then(r=>{if(!r)settle();return r})}
+document.querySelectorAll("[data-c]").forEach(b=>{const fn=()=>press({c:b.dataset.c},b.getAttribute("aria-label")||b.textContent);b.dataset.arm?arm(b,b.dataset.arm,fn):b.onclick=fn});
 let state=null,lastQ="",wasCloud=false;
-$("#pp").onclick=()=>{const p=state&&state.paused;send({c:p?"play":"pause"},p?"播放":"暫停")};
-$("#mute").onclick=()=>{const m=state&&state.muted;send({c:m?"unmute":"mute"},m?"取消靜音":"靜音")};
+$("#pp").onclick=()=>{const p=state&&state.paused;press({c:p?"play":"pause"},p?"播放":"暫停")};
+$("#mute").onclick=()=>{const m=state&&state.muted;press({c:m?"unmute":"mute"},m?"取消靜音":"靜音")};
 const can=x=>!!host||!state||!state.rules||state.rules[x];
 function paint(){
  const s=state,B=document.body.classList;B.toggle("host",!!host);for(const x of ["insert","cut","remote"])B.toggle("no-"+x,!can(x));
@@ -72034,8 +72044,8 @@ function paint(){
 async function del(i,no,t){if(state.skip){send({c:"del",a:i,n:no},"已取消："+t);return}
  const n=()=>state.queue.filter(x=>x===no).length,was=n();if(!await send({c:"del",a:i,n:no},"刪除中…"))return;
  for(let k=0;k<27;k++){if(n()<was){toast("已刪除："+t);return}await new Promise(f=>setTimeout(f,400))}toast("伴唱機沒有刪掉「"+t+"」",true)}
-document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>state&&state.rules&&send({c:"rules",a:{...state.rules,[b.dataset.r]:!state.rules[b.dataset.r]}},"已更新"));
-const mx=d=>()=>state&&state.rules&&send({c:"rules",a:{...state.rules,max:Math.max(0,Math.min(20,state.rules.max+d))}},"已更新");$("#mxd").onclick=mx(-1);$("#mxu").onclick=mx(1);
+document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>state&&state.rules&&press({c:"rules",a:{...state.rules,[b.dataset.r]:!state.rules[b.dataset.r]}},"已更新"));
+const mx=d=>()=>state&&state.rules&&press({c:"rules",a:{...state.rules,max:Math.max(0,Math.min(20,state.rules.max+d))}},"已更新");$("#mxd").onclick=mx(-1);$("#mxu").onclick=mx(1);
 
 /* sung songs, grouped by evening (a night ends at 5 a.m.) */
 async function hist(){const box=$("#hl");box.replaceChildren(el("p","msg","讀取中…"));const r=await send({c:"history"},null);box.replaceChildren();
@@ -72086,11 +72096,11 @@ async function send(o,okMsg,quiet){
 /* offline mode: the page is served by the bridge phone itself, plain HTTP on the hotspot */
 async function api(path,o){const c=new AbortController,t=setTimeout(()=>c.abort(),5000);
  try{const r=await fetch("/api/"+path,{method:"POST",headers:host?{"X-Key":key,"X-Host":host}:{"X-Key":key},body:JSON.stringify(o||{}),signal:c.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}}
-let pt;async function poll(){clearTimeout(pt);try{state=await api("state");seen=Date.now();ready=true;paint()}catch{if(Date.now()-seen>8000)ready=false}net();pt=setTimeout(poll,document.hidden?8000:1800)}
+let pt;async function poll(){clearTimeout(pt);try{state=await api("state");overlay();seen=Date.now();ready=true;paint()}catch{if(Date.now()-seen>8000)ready=false}net();pt=setTimeout(poll,document.hidden?8000:1800)}
 async function incoming(p){
  try{const d=JSON.parse(dec.decode(p));if(await mac("s",d.t,d.n,d.b)!==d.s)return;const o=JSON.parse(d.b);
   if(o.type==="ack"){wait.get(o.id)?.(o);return}
-  if(o.type==="state"&&d.t>lastT){lastT=d.t;skew=d.t-Date.now();seen=Date.now();state=o;paint();net()}
+  if(o.type==="state"&&d.t>lastT){lastT=d.t;skew=d.t-Date.now();seen=Date.now();state=o;overlay();paint();net()}
  }catch{}
 }
 function net(){const n=$("#net"),live=ready&&Date.now()-seen<40000;
