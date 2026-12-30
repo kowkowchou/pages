@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="202612300630">
+<meta name="build" content="202612300711">
 <meta name="api" content="2">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -73,7 +73,7 @@ li{display:flex;align-items:center;gap:.6rem;padding:.7rem 0;border-bottom:1px s
 #fl{margin:.8rem 0;max-height:46dvh;overflow:auto}
 #fl button{display:flex;gap:.7rem;width:100%;padding:.8rem .2rem;text-align:left;font-weight:600;border-bottom:1px solid #c9d0e8}
 dialog .sec{background:none;color:var(--ink);margin-top:.6rem}
-.no-insert .ins,.no-cut .cut,.no-remote .rem,body:not(.host) .hostonly,body:not(.host) .star{display:none!important}
+.no-insert .ins,.no-cut .cut,.no-remote .rem,body:not(.host) .hostonly{display:none!important}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;padding:.85rem 0;border-bottom:1px solid var(--line);text-align:left}
 .sw i{flex:none;width:3.2rem;height:1.8rem;border-radius:1rem;background:var(--line);position:relative}
 .sw i::after{content:"";position:absolute;inset:.2rem auto .2rem .2rem;width:1.4rem;border-radius:50%;background:var(--text);transition:.15s}
@@ -187,7 +187,7 @@ dialog{border-radius:1.2rem}dialog .act{box-shadow:none;min-height:3.2rem}dialog
 <section class="pane on" id="p-find">
  <button id="now" class="scr" hidden></button>
  <div class="find"><div><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="歌名、歌手或歌號" aria-label="搜尋歌名、歌手或歌號" autocomplete="off" enterkeyhint="search"><button id="clr" aria-label="清除搜尋" hidden><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div></div>
- <button id="fb" class="hostonly"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg><span id="fbt">我的歌單</span><span id="fbn"></span><svg class="i" aria-hidden="true"><use href="#i-go"/></svg></button>
+ <button id="fb"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg><span id="fbt">我的歌單</span><span id="fbn"></span><svg class="i" aria-hidden="true"><use href="#i-go"/></svg></button>
  <div id="home"><div class="big" id="big"></div><div class="tiles" id="tiles"></div></div>
  <div id="bar"><button aria-label="回上一頁" id="bk"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button><h2 id="bt"></h2></div>
  <div id="res"></div>
@@ -71796,7 +71796,7 @@ const LN={1:"國語",2:"粵語",3:"台語",4:"英語",5:"日語",6:"韓語",h:"�
 const lang=(b,s)=>{if(LN[s.l])b.append(el("span","tag ln",LN[s.l]))};
 const tags=(b,s)=>{if(KN[s.k])b.append(el("span","tag "+s.k,KN[s.k]));lang(b,s);if(s.c)b.append(el("span","tag net","雲端"))};
 const fresh=s=>/^92\d{4}$/.test(s.no)?+s.no:/^91\d{4}$/.test(s.no)?+s.no:0;
-/* playlists live in the bridge app: [name,[numbers]]; only the host sees them */
+/* playlists: [name,[numbers]] */
 let G=null,fv=-1,gi=0,favs=new Set;
 function search(q){
  const toks=q.trim().split(/\s+/).map(norm).filter(Boolean);if(!toks.length)return[];
@@ -71941,8 +71941,20 @@ $("#cu").onclick=()=>send({c:"cloudget"},"開始更新雲端歌清單");
 
 /* playlists */
 function groupChips(box,on){const c=el("div","cats");G.forEach(([n,a],i)=>{const b=el("button",i===on?"on":"",n+" "+a.length);b.onclick=()=>{gi=i;render()};c.append(b)});box.append(c)}
-const fav=(a,m)=>send({c:"fav",a},m);
-const tooOld=()=>state&&state.fv===undefined;
+/* the host's playlists live in the bridge app; everyone else keeps their own on their own phone */
+const mine=()=>store.get("ss700-myfav",[]);
+function useMine(){G=mine();favDone();if($("#fd").open)favList();else if(V.v==="fav"){const y=scrollY;render();scrollTo(0,y)}}
+function favMine(a,m){
+ const L=mine(),g=L.find(x=>x[0]===a.g),n=(a.s||"").split(" ").filter(Boolean),no=t=>{toast(t,true);return false};
+ if(a.op==="add"){if(g)g[1]=[...new Set([...g[1],...n])];else L.push([a.g,[...new Set(n)]])}
+ else if(!g)return no("找不到這個分類");
+ else if(a.op==="del")g[1]=g[1].filter(x=>!n.includes(x));
+ else if(a.op==="drop")L.splice(L.indexOf(g),1);
+ else if(a.op==="name"){if(L.some(x=>x[0]===a.to))return no("已經有「"+a.to+"」了");g[0]=a.to}
+ store.set("ss700-myfav",L);if(JSON.stringify(mine())!==JSON.stringify(L))return no("這個瀏覽器不能儲存歌單，請不要用無痕模式");
+ if(m)toast(m);setTimeout(useMine);return true}
+const fav=async(a,m)=>host?send({c:"fav",a},m):favMine(a,m);
+const tooOld=()=>host&&state&&state.fv===undefined;
 function favView(box){
  if(!G){box.append(el("p","msg",tooOld()?"歌單需要 1.8 版以上的手機 APP，請先更新。":"歌單讀取中…"));return}
  gi=Math.max(0,Math.min(gi,G.length-1));const g=G[gi];
@@ -71952,6 +71964,7 @@ function favView(box){
    add("改名","pencil",async()=>{const v=await ask("分類改名","","改好了",g[0]);if(v&&v!==g[0])fav({op:"name",g:g[0],to:v},"已改名")});
    arm(add("刪除分類","trash"),"確定刪除分類",()=>fav({op:"drop",g:g[0]},"已刪除分類"))}
   add("新分類","plus",newGroup);if(G.length)add("備份","down",backup);add("還原","load",()=>$("#ff").click());box.append(d)}
+ if(!host)box.append(el("p","note","歌單只存在這支手機的瀏覽器裡，別人看不到。換手機前請先按「備份」。"));
  if(!g){box.append(el("p","msg","還沒有歌單。找到喜歡的歌，按旁邊的星星就能收藏。"));return}
  const a=g[1].map(n=>byNo.get(n)||{no:n,t:"歌號 "+n,a:"",b:""});
  box.append(el("h2","",g[0]+" "+a.length+" 首"));
@@ -72056,6 +72069,7 @@ const join=(...a)=>{const u=a.map(x=>typeof x==="number"?[x]:x),o=new Uint8Array
 const str=s=>{const b=enc.encode(s);return join(b.length>>8,b.length&255,b)};
 const pkt=(h,b)=>{let n=b.length;const l=[];do{let d=n&127;n>>=7;l.push(n?d|128:d)}while(n);return join(h,l,b)};
 if(!me.dev){me.dev=rnd(4)+"."+rnd(10);store.set("ss700-me",me)}showMe();
+if(!host){const o=store.get("ss700-fav",[]);if(o.length&&!mine().length)store.set("ss700-myfav",[["我的最愛",o]]);useMine()}
 async function post(o){const b=JSON.stringify({...o,u:me.name,d:me.dev}),t=Math.round(Date.now()+skew),n=rnd(6),s=await mac("c",t,n,b),h=hh?hex(await crypto.subtle.sign("HMAC",hh,enc.encode(["h",t,n,b].join(".")))):undefined;
  ws.send(pkt(0x30,join(str(topic+"/c"),enc.encode(JSON.stringify({t,n,b,s,h})))));return n}
 async function send(o,okMsg,quiet){
